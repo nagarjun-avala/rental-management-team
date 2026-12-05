@@ -1,0 +1,84 @@
+"use client";
+import type { AdminAuthResponse, ApiErrorBody } from "@/contracts";
+import { ADMIN_APP, APP_HEADER } from "@/contracts";
+
+/**
+ * Browser-side API client. Admins sign in through /admin/auth (the separate admins table), never /auth.
+ * Access token lives in memory; refresh token is an httpOnly cookie.
+ */
+let accessToken: string | null = null;
+let refreshing: Promise<AdminAuthResponse | null> | null = null;
+const listeners = new Set<(r: AdminAuthResponse | null) => void>();
+
+export class ApiError extends Error {
+  constructor(public status: number, public code: string, message: string, public details?: unknown) {
+    super(message);
+  }
+  /** Field errors from Zod validation, if any. */
+  get fieldErrors(): Record<string, string[]> {
+    const d = this.details as { fieldErrors?: Record<string, string[]> } | undefined;
+    return d?.fieldErrors ?? {};
+  }
+}
+
+export function setSession(r: AdminAuthResponse | null) {
+  accessToken = r?.accessToken ?? null;
+  listeners.forEach((l) => l(r));
+}
+export function onSession(l: (r: AdminAuthResponse | null) => void) {
+  listeners.add(l);
+  return () => listeners.delete(l);
+}
+
+async function raw(path: string, init: RequestInit = {}): Promise<Response> {
+  const headers = new Headers(init.headers);
+  headers.set(APP_HEADER, ADMIN_APP);
+  if (init.body && !(init.body instanceof Blob) && !headers.has("Content-Type")) headers.set("Content-Type", "application/json");
+  if (accessToken) headers.set("Authorization", `Bearer ${accessToken}`);
+  return fetch(`/api${path}`, { ...init, headers, credentials: "same-origin" });
+}
+
+/** Exchanges the refresh cookie for a new access token. Concurrent callers share one request. */
+export function refreshSession(): Promise<AdminAuthResponse | null> {
+  refreshing ??= (async () => {
+    try {
+      const res = await raw("/admin/auth/refresh", { method: "POST" });
+      const body = res.ok ? ((await res.json()) as AdminAuthResponse) : null;
+      setSession(body);
+      return body;
+    } catch {
+      return null;
+    } finally {
+      refreshing = null;
+    }
+  })();
+  return refreshing;
+}
+
+export async function api<T>(path: string, init: RequestInit & { json?: unknown } = {}): Promise<T> {
+  const { json, ...rest } = init;
+  const req = { ...rest, body: json !== undefined ? JSON.stringify(json) : rest.body };
+  let res = await raw(path, req);
+  // Access token expired (or not loaded yet): refresh once and retry.
+  if (res.status === 401 && !path.startsWith("/admin/auth/")) {
+    if (await refreshSession()) res = await raw(path, req);
+  }
+  if (res.status === 204) return undefined as T;
+  const body = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    const e = (body as ApiErrorBody).error ?? { code: "HTTP_" + res.status, message: res.statusText };
+    throw new ApiError(res.status, e.code, e.message, e.details);
+  }
+  return body as T;
+}
+
+export async function login(email: string, password: string) {
+  const r = await api<AdminAuthResponse>("/admin/auth/login", { method: "POST", json: { email, password } });
+  setSession(r);
+  return r;
+}
+
+export async function logout() {
+  await api("/admin/auth/logout", { method: "POST" }).catch(() => undefined);
+  setSession(null);
+}

@@ -1,0 +1,138 @@
+"use client";
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import type {
+  AdminAuditListDTO,
+  AdminCreateInput,
+  AdminDTO,
+  AdminUpdateInput,
+  AdminListingDetailDTO,
+  AdminListingListDTO,
+  AdminSetActiveInput,
+  AdminStatsDTO,
+  AdminTakedownInput,
+  AdminUserDetailDTO,
+  AdminUserListDTO,
+  AdminUserRowDTO,
+} from "@/contracts";
+import { api } from "./api";
+
+/** Builds ?a=1&b=2, skipping empty values. */
+function qs(params: Record<string, string | number | undefined | null>) {
+  const s = new URLSearchParams();
+  for (const [k, v] of Object.entries(params)) if (v !== undefined && v !== null && v !== "") s.set(k, String(v));
+  const out = s.toString();
+  return out ? `?${out}` : "";
+}
+
+export const useStats = () => useQuery({ queryKey: ["admin", "stats"], queryFn: () => api<AdminStatsDTO>("/admin/stats") });
+
+export interface UserFilters {
+  q?: string;
+  role?: string;
+  status?: string;
+  page?: number;
+}
+export const useUsers = (f: UserFilters) =>
+  useQuery({
+    queryKey: ["admin", "users", f],
+    queryFn: () => api<AdminUserListDTO>(`/admin/users${qs({ ...f, pageSize: 20 })}`),
+    placeholderData: keepPreviousData,
+  });
+
+export const useUser = (id: string) =>
+  useQuery({ queryKey: ["admin", "user", id], queryFn: () => api<AdminUserDetailDTO>(`/admin/users/${id}`) });
+
+export interface ListingFilters {
+  tab?: string;
+  q?: string;
+  city?: string;
+  page?: number;
+}
+export const useListings = (f: ListingFilters) =>
+  useQuery({
+    queryKey: ["admin", "listings", f],
+    queryFn: () => api<AdminListingListDTO>(`/admin/listings${qs({ ...f, pageSize: 20 })}`),
+    placeholderData: keepPreviousData,
+  });
+
+export const useListing = (id: string | null) =>
+  useQuery({
+    queryKey: ["admin", "listing", id],
+    queryFn: () => api<AdminListingDetailDTO>(`/admin/listings/${id}`),
+    enabled: !!id,
+  });
+
+export interface AuditFilters {
+  action?: string;
+  adminId?: string;
+  q?: string;
+  days?: number;
+  page?: number;
+}
+export const useAudit = (f: AuditFilters) =>
+  useQuery({
+    queryKey: ["admin", "audit", f],
+    queryFn: () => api<AdminAuditListDTO>(`/admin/audit${qs({ ...f, pageSize: 25 })}`),
+    placeholderData: keepPreviousData,
+  });
+
+/** Every admin write changes counts, lists and the audit log, so refresh all admin queries after one. */
+function useInvalidateAdmin() {
+  const qc = useQueryClient();
+  return () => qc.invalidateQueries({ queryKey: ["admin"] });
+}
+
+export function useSetUserActive() {
+  const done = useInvalidateAdmin();
+  return useMutation({
+    mutationFn: ({ id, ...body }: AdminSetActiveInput & { id: string }) =>
+      api<AdminUserRowDTO>(`/admin/users/${id}/active`, { method: "POST", json: body }),
+    onSuccess: done,
+  });
+}
+
+export function useRevokeSessions() {
+  const done = useInvalidateAdmin();
+  return useMutation({
+    mutationFn: ({ id, note }: { id: string; note?: string }) =>
+      api<{ revoked: number }>(`/admin/users/${id}/sessions/revoke`, { method: "POST", json: { note } }),
+    onSuccess: done,
+  });
+}
+
+export function useTakedown() {
+  const done = useInvalidateAdmin();
+  return useMutation({
+    mutationFn: ({ id, ...body }: AdminTakedownInput & { id: string }) =>
+      api<AdminListingDetailDTO>(`/admin/listings/${id}/takedown`, { method: "POST", json: body }),
+    onSuccess: done,
+  });
+}
+
+export function useListingAction(action: "restore" | "reports/dismiss") {
+  const done = useInvalidateAdmin();
+  return useMutation({
+    mutationFn: ({ id, note }: { id: string; note?: string }) =>
+      api<AdminListingDetailDTO>(`/admin/listings/${id}/${action}`, { method: "POST", json: { note } }),
+    onSuccess: done,
+  });
+}
+
+export const useTeam = () =>
+  useQuery({ queryKey: ["admin", "team"], queryFn: () => api<{ items: AdminDTO[] }>("/admin/team") });
+
+export function useCreateAdmin() {
+  const done = useInvalidateAdmin();
+  return useMutation({
+    mutationFn: (body: AdminCreateInput) => api<AdminDTO>("/admin/team", { method: "POST", json: body }),
+    onSuccess: done,
+  });
+}
+
+export function useUpdateAdmin() {
+  const done = useInvalidateAdmin();
+  return useMutation({
+    mutationFn: ({ id, ...body }: AdminUpdateInput & { id: string }) => api<AdminDTO>(`/admin/team/${id}`, { method: "PATCH", json: body }),
+    onSuccess: done,
+  });
+}
