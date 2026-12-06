@@ -13,6 +13,13 @@ import type {
   AdminUserDetailDTO,
   AdminUserListDTO,
   AdminUserRowDTO,
+  AdminLedgerListDTO,
+  AdminPaymentListDTO,
+  AdminPaymentRowDTO,
+  AdminPaymentStatsDTO,
+  AdminPayoutAccountInput,
+  AdminPayoutAccountRowDTO,
+  BillingRunResultDTO,
 } from "@/contracts";
 import { api } from "./api";
 
@@ -135,4 +142,50 @@ export function useUpdateAdmin() {
     mutationFn: ({ id, ...body }: AdminUpdateInput & { id: string }) => api<AdminDTO>(`/admin/team/${id}`, { method: "PATCH", json: body }),
     onSuccess: done,
   });
+}
+
+// ---------- Stage 2: payments and ledger ----------
+export interface PaymentFilters {
+  status?: string;
+  channel?: string;
+  q?: string;
+  page?: number;
+}
+export const usePaymentStats = () => useQuery({ queryKey: ["admin", "payments", "stats"], queryFn: () => api<AdminPaymentStatsDTO>("/admin/payments/stats") });
+export const usePayments = (f: PaymentFilters) =>
+  useQuery({
+    queryKey: ["admin", "payments", "list", f],
+    queryFn: () => api<AdminPaymentListDTO>(`/admin/payments${qs({ ...f, pageSize: 20 })}`),
+    placeholderData: keepPreviousData,
+  });
+export const useLedger = (f: { account?: string; leaseId?: string; page?: number }) =>
+  useQuery({
+    queryKey: ["admin", "payments", "ledger", f],
+    queryFn: () => api<AdminLedgerListDTO>(`/admin/payments/ledger${qs({ ...f, pageSize: 25 })}`),
+    placeholderData: keepPreviousData,
+  });
+export const usePayoutAccounts = (status?: string) =>
+  useQuery({
+    queryKey: ["admin", "payments", "payout-accounts", status ?? "all"],
+    queryFn: () => api<{ items: AdminPayoutAccountRowDTO[] }>(`/admin/payments/payout-accounts${qs({ status })}`),
+  });
+
+export function useRefund() {
+  const done = useInvalidateAdmin();
+  return useMutation({
+    mutationFn: ({ id, reason }: { id: string; reason: string }) => api<AdminPaymentRowDTO>(`/admin/payments/${id}/refund`, { method: "POST", json: { reason } }),
+    onSuccess: done,
+  });
+}
+export function usePayoutAction() {
+  const done = useInvalidateAdmin();
+  return useMutation({
+    mutationFn: ({ id, ...body }: AdminPayoutAccountInput & { id: string }) =>
+      api<AdminPayoutAccountRowDTO>(`/admin/payments/payout-accounts/${id}`, { method: "POST", json: body }),
+    onSuccess: done,
+  });
+}
+export function useRunBilling() {
+  const done = useInvalidateAdmin();
+  return useMutation({ mutationFn: () => api<BillingRunResultDTO>("/admin/payments/billing/run", { method: "POST" }), onSuccess: done });
 }

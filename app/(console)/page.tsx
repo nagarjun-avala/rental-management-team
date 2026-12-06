@@ -11,8 +11,8 @@ import { ChartContainer, ChartLegend, ChartLegendContent, ChartTooltip, ChartToo
 import { Skeleton } from "@/components/ui/skeleton";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { useAuth, useCan } from "@/lib/auth";
-import { DEMO_QUEUES, DEMO_RENT_PROCESSED } from "@/lib/demo";
-import { fmtAgo, fmtCount } from "@/lib/format";
+import { DEMO_QUEUES } from "@/lib/demo";
+import { fmtAgo, fmtCount, inr } from "@/lib/format";
 import { useStats } from "@/lib/queries";
 
 const chartConfig = {
@@ -97,7 +97,16 @@ export default function OverviewPage() {
                 </>
               }
             />
-            <StatCard label="Rent processed, Nov" value={DEMO_RENT_PROCESSED.value} sub={DEMO_RENT_PROCESSED.sub} tag={<SampleTag phase={2} />} />
+            <StatCard
+              label={`Rent collected, ${new Date(`${s.rent.month}-01T00:00:00Z`).toLocaleDateString("en-IN", { month: "short", timeZone: "UTC" })}`}
+              value={inr(s.rent.collectedPaise)}
+              sub={
+                <>
+                  {fmtCount(s.rent.payments)} {s.rent.payments === 1 ? "payment" : "payments"} ·{" "}
+                  <span className={s.rent.overdueInvoices ? "font-semibold text-bad-fg" : ""}>{fmtCount(s.rent.overdueInvoices)} overdue</span>
+                </>
+              }
+            />
           </>
         )}
       </div>

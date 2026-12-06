@@ -1,11 +1,9 @@
 /**
  * Sample data for admin screens whose features arrive in later phases:
- * Phase 2 payments and ledger, Phase 3 disputes, Phase 4 HomeTrust scores, Phase 5 KYC and reports.
+ * Phase 3 disputes, Phase 4 HomeTrust scores, Phase 5 KYC and reports.
  * Every screen or panel that uses it shows a "Sample data · Phase N" tag.
  */
 import type { Tone } from "@/components/common";
-
-export const DEMO_RENT_PROCESSED = { value: "₹8.42 Cr", sub: "97.1% collected on time" };
 
 export const DEMO_QUEUES = {
   kyc: { count: 42, detail: "Oldest waiting 31 hours" },
@@ -70,41 +68,6 @@ export const DEMO_DISPUTE_TIMELINE: { title: string; when: string; body?: string
   { title: "Owner: deduction of ₹42,000", when: "28 Nov", body: "Painter quote attached (₹28,000). Wardrobe door replaced, invoice ₹14,000.", who: "owner" },
   { title: "Tenant: disputes ₹34,000", when: "29 Nov", body: "Stayed 22 months. Lease says repainting after 2 years is the owner's cost.", who: "tenant" },
   { title: "Escalated to HomeLedger", when: "30 Nov · no reply from owner in 48 hours", who: "system" },
-];
-
-// ---------- Payments and ledger (Phase 2) ----------
-export const DEMO_PAYMENT_KPIS = [
-  { label: "Collected this month", value: "₹4.61 Cr", sub: "1,412 of 1,806 invoices paid" },
-  { label: "Due, not yet paid", value: "₹3.38 Cr", sub: "Most due on the 5th" },
-  { label: "Overdue", value: "₹11.2 L", sub: "43 invoices · reminders sent", bad: true },
-  { label: "Payouts to owners", value: "₹4.48 Cr", sub: "Next settlement 5 Dec, 11 am" },
-];
-export const DEMO_PAYMENTS: { id: string; when: string; invoice: string; payer: string; method: string; amount: string; status: string; tone: Tone }[] = [
-  { id: "pay_PxR8q2LmA1", when: "4 Dec, 9:14 am", invoice: "INV-1204", payer: "Aarav Mehta", method: "UPI", amount: "₹28,500", status: "Captured", tone: "good" },
-  { id: "pay_PxR7Zt0kWd", when: "4 Dec, 8:52 am", invoice: "INV-1188", payer: "Sneha Pillai", method: "UPI", amount: "₹31,000", status: "Captured", tone: "good" },
-  { id: "pay_PxR6Ka9nQe", when: "4 Dec, 8:31 am", invoice: "INV-1172", payer: "Manoj Kulkarni", method: "Card", amount: "₹45,000", status: "Failed", tone: "bad" },
-  { id: "pay_PxR5Ym3sTb", when: "4 Dec, 7:40 am", invoice: "INV-1169", payer: "Divya Prakash", method: "Netbanking", amount: "₹26,000", status: "Pending", tone: "warn" },
-  { id: "pay_PxQ9Wn4hCv", when: "3 Dec, 10:05 pm", invoice: "INV-1203", payer: "Nisha Rao", method: "UPI", amount: "₹34,000", status: "Captured", tone: "good" },
-  { id: "pay_PxQ8Gp6dXz", when: "3 Dec, 6:47 pm", invoice: "INV-1160", payer: "Karthik S", method: "UPI", amount: "₹22,500", status: "Refunded", tone: "info" },
-  { id: "pay_PxQ7Lr2fJn", when: "3 Dec, 4:12 pm", invoice: "INV-1201", payer: "Farhan Ali", method: "Card", amount: "₹48,000", status: "Disputed", tone: "bad" },
-];
-export const DEMO_RECON = {
-  rows: [
-    ["Gateway settled", "₹1,02,48,500"],
-    ["Ledger: rent received", "₹1,02,94,500"],
-    ["Gateway fees", "−₹18,446"],
-  ],
-  difference: "₹46,000",
-  mismatches: [
-    ["pay_PxP2Hk…", "Captured, not in settlement", "₹45,000"],
-    ["pay_PxN8Qa…", "Amount differs by ₹1,000", "₹1,000"],
-  ],
-};
-export const DEMO_LEDGER = [
-  ["Tenant receivables", "₹3,49,20,000"],
-  ["Platform clearing", "₹46,12,400"],
-  ["Owner payables", "₹42,80,900"],
-  ["Platform fee income", "₹4,61,000"],
 ];
 
 // ---------- HomeTrust (Phase 4) ----------

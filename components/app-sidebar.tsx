@@ -73,7 +73,7 @@ export const NAV: { group: string; items: Item[] }[] = [
       { href: "/hometrust", label: "HomeTrust scores", icon: GaugeIcon, phase: 4 },
     ],
   },
-  { group: "Money", items: [{ href: "/payments", label: "Payments and ledger", icon: WalletIcon, phase: 2 }] },
+  { group: "Money", items: [{ href: "/payments", label: "Payments and ledger", icon: WalletIcon, needs: "payments.read" }] },
   {
     group: "Insights",
     items: [
