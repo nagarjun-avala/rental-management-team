@@ -192,11 +192,11 @@ function ListingsView() {
   return (
     <>
       <PageHeader title="Listings" description="Review reported listings and take down anything misleading. Owners see the reason you choose." />
-      <div className={cn("grid items-start gap-5", selected && "xl:grid-cols-[minmax(0,1.7fr)_minmax(360px,1fr)]")}>
+      <div className={cn("grid grid-cols-1 items-start gap-5", selected && "xl:grid-cols-[minmax(0,1.7fr)_minmax(360px,1fr)]")}>
         <Card className="min-w-0 gap-0 py-0 shadow-none">
           <div className="flex flex-wrap items-center gap-2 border-b p-4">
-            <Tabs value={tab} onValueChange={(v) => set({ tab: v === "ALL" ? null : v })}>
-              <TabsList>
+            <Tabs className="max-w-full min-w-0" value={tab} onValueChange={(v) => set({ tab: v === "ALL" ? null : v })}>
+              <TabsList className="max-w-full justify-start overflow-x-auto">
                 {TABS.map((t) => (
                   <TabsTrigger key={t.key} value={t.key} className="px-3">
                     {t.label} {data && <Count n={data.counts[t.count]} />}

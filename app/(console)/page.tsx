@@ -65,7 +65,7 @@ export default function OverviewPage() {
 
       {error && <ErrorState error={error} onRetry={() => refetch()} />}
 
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {isLoading || !s ? (
           Array.from({ length: 4 }, (_, i) => <Skeleton key={i} className="h-[120px] rounded-xl" />)
         ) : (
@@ -111,7 +111,7 @@ export default function OverviewPage() {
         )}
       </div>
 
-      <div className="grid gap-5 xl:grid-cols-[minmax(0,1.75fr)_minmax(0,1fr)]">
+      <div className="grid grid-cols-1 gap-5 xl:grid-cols-[minmax(0,1.75fr)_minmax(0,1fr)]">
         <Card className="shadow-none">
           <CardHeader>
             <CardTitle>New accounts</CardTitle>
@@ -166,7 +166,7 @@ export default function OverviewPage() {
         </Card>
       </div>
 
-      <div className="grid gap-5 xl:grid-cols-[minmax(0,1.75fr)_minmax(0,1fr)]">
+      <div className="grid grid-cols-1 gap-5 xl:grid-cols-[minmax(0,1.75fr)_minmax(0,1fr)]">
         {canAudit && (
         <Card className="shadow-none">
           <CardHeader>

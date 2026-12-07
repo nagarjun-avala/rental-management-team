@@ -56,7 +56,7 @@ export default function UserDetailPage({ params }: { params: Promise<{ id: strin
             </div>
           </div>
           {(canSessions || canDisable) && (
-            <div className="ml-auto flex gap-2">
+            <div className="ml-auto flex flex-wrap gap-2">
               {canSessions && (
                 <Button variant="outline" onClick={() => setAction("revoke")} disabled={u.sessions.activeCount === 0}>
                   <KeyRoundIcon /> Sign out all sessions
@@ -83,7 +83,7 @@ export default function UserDetailPage({ params }: { params: Promise<{ id: strin
         )}
       </Card>
 
-      <div className="grid gap-5 xl:grid-cols-[minmax(0,1.75fr)_minmax(0,1fr)]">
+      <div className="grid grid-cols-1 gap-5 xl:grid-cols-[minmax(0,1.75fr)_minmax(0,1fr)]">
         <div className="flex min-w-0 flex-col gap-5">
           {isOwner && (
             <Card className="shadow-none">
@@ -201,9 +201,9 @@ export default function UserDetailPage({ params }: { params: Promise<{ id: strin
               <CardTitle>Account</CardTitle>
             </CardHeader>
             <CardContent>
-              <dl className="grid grid-cols-[130px_1fr] gap-x-3 gap-y-2.5 text-[13.5px]">
+              <dl className="grid grid-cols-[130px_minmax(0,1fr)] gap-x-3 gap-y-2.5 text-[13.5px]">
                 <dt className="text-muted-foreground">User ID</dt>
-                <dd className="font-mono text-[12.5px]">{u.id}</dd>
+                <dd className="font-mono text-[12.5px] break-all">{u.id}</dd>
                 {isOwner ? (
                   <>
                     <dt className="text-muted-foreground">Properties</dt>
