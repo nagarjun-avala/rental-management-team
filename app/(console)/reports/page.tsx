@@ -17,7 +17,7 @@ export default function ReportsPage() {
         tag={<SampleTag phase={5} />}
         description="Ready-made reports for finance, operations and compliance. Download as CSV or PDF, or schedule by email."
       />
-      <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
+      <div className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
         {DEMO_REPORTS.map((r) => {
           const Icon = ICONS[r.key];
           return (
@@ -44,7 +44,7 @@ export default function ReportsPage() {
           );
         })}
       </div>
-      <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1.75fr)_minmax(0,1fr)]">
+      <div className="grid grid-cols-1 items-start gap-5 xl:grid-cols-[minmax(0,1.75fr)_minmax(0,1fr)]">
         <Card className="shadow-none">
           <CardHeader>
             <CardTitle>City performance, November</CardTitle>

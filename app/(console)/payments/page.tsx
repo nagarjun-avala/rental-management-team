@@ -327,7 +327,7 @@ function Payments() {
       {stats.error ? (
         <ErrorState error={stats.error} onRetry={() => stats.refetch()} />
       ) : (
-        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
           <StatCard label={`Collected, ${month}`} value={s ? inr(s.collectedPaise) : "—"} sub={s ? `${inr(s.onlinePaise)} online · ${inr(s.offlinePaise)} paid to owners` : ""} />
           <StatCard label="Due, not yet paid" value={s ? inr(s.duePaise) : "—"} sub={s ? `${fmtCount(s.paidInvoicesThisMonth)} of ${fmtCount(s.invoicesThisMonth)} ${month} rent invoices paid` : ""} />
           <StatCard label="Overdue" value={s ? inr(s.overduePaise) : "—"} valueClass={s?.overduePaise ? "text-bad-fg" : undefined} sub={s ? `${fmtCount(s.overdueCount)} ${s.overdueCount === 1 ? "invoice" : "invoices"} · ${fmtCount(s.pendingConfirmationCount)} awaiting owner confirmation` : ""} />
@@ -339,7 +339,7 @@ function Payments() {
           />
         </div>
       )}
-      <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1.75fr)_minmax(0,1fr)]">
+      <div className="grid grid-cols-1 items-start gap-5 xl:grid-cols-[minmax(0,1.75fr)_minmax(0,1fr)]">
         <Card className="gap-0 py-0 shadow-none">
           <div className="p-4">
             <Tabs value={tab} onValueChange={setTab}>

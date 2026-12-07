@@ -74,8 +74,8 @@ function UsersView() {
       <PageHeader title="Users" description="Every owner and tenant account. Disabling an account signs it out everywhere straight away." />
       <Card className="gap-0 py-0 shadow-none">
         <div className="flex flex-wrap items-center gap-2 border-b p-4">
-          <Tabs value={tab} onValueChange={(v) => set({ tab: v === "all" ? null : v })}>
-            <TabsList>
+          <Tabs className="max-w-full min-w-0" value={tab} onValueChange={(v) => set({ tab: v === "all" ? null : v })}>
+            <TabsList className="max-w-full justify-start overflow-x-auto">
               {TABS.map((t) => (
                 <TabsTrigger key={t.key} value={t.key} className="px-3">
                   {t.label} {data && <Count n={data.counts[t.count]} />}

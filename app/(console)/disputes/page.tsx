@@ -28,13 +28,13 @@ export default function DisputesPage() {
         tag={<SampleTag phase={3} />}
         description="Deposit deductions, repair bills over the credit cap and rent charges that owner and tenant can't settle."
       />
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard label="Open" value="7" sub={<span className="font-semibold text-bad-fg">2 past 72-hour target</span>} />
         <StatCard label="Amount in dispute" value="₹1,84,300" sub="Held from deposits and rent" />
         <StatCard label="Median time to resolve" value="2.4 days" sub={<><span className="font-semibold text-primary">−0.6 days</span> vs October</>} />
         <StatCard label="Outcome, last 90 days" value="38% · 41% · 21%" valueClass="text-[22px] mt-2.5" sub="Tenant · Split · Owner" />
       </div>
-      <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
+      <div className="grid grid-cols-1 items-start gap-5 xl:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
         <Card className="gap-0 py-0 shadow-none">
           <div className="border-b p-4">
             <Tabs defaultValue="open">
