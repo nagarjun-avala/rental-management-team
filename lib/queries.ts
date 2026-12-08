@@ -20,6 +20,11 @@ import type {
   AdminPayoutAccountInput,
   AdminPayoutAccountRowDTO,
   BillingRunResultDTO,
+  AdminDisputeDetailDTO,
+  AdminDisputeListDTO,
+  AdminDisputeResolveInput,
+  AdminTicketRowDTO,
+  PlatformSettingsDTO,
 } from "@/contracts";
 import { api } from "./api";
 
@@ -188,4 +193,50 @@ export function usePayoutAction() {
 export function useRunBilling() {
   const done = useInvalidateAdmin();
   return useMutation({ mutationFn: () => api<BillingRunResultDTO>("/admin/payments/billing/run", { method: "POST" }), onSuccess: done });
+}
+
+// ---------- Phase 3: disputes, late tickets, platform settings ----------
+export interface DisputeFilters {
+  status?: string;
+  kind?: string;
+  assignee?: string;
+  open?: "true" | "false";
+  page?: number;
+}
+export const useDisputes = (f: DisputeFilters) =>
+  useQuery({
+    queryKey: ["admin", "disputes", f],
+    queryFn: () => api<AdminDisputeListDTO>(`/admin/disputes${qs({ ...f, pageSize: 25 })}`),
+    placeholderData: keepPreviousData,
+  });
+
+export const useDispute = (id: string | null) =>
+  useQuery({ queryKey: ["admin", "dispute", id], queryFn: () => api<AdminDisputeDetailDTO>(`/admin/disputes/${id}`), enabled: !!id });
+
+export function useDisputeAction() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, action, body }: { id: string; action: "assign" | "events" | "resolve"; body: { adminId: string | null } | { body: string } | AdminDisputeResolveInput }) =>
+      api<AdminDisputeDetailDTO>(`/admin/disputes/${id}/${action}`, { method: "POST", json: body }),
+    onSuccess: (d) => {
+      qc.setQueryData(["admin", "dispute", d.id], d);
+      qc.invalidateQueries({ queryKey: ["admin"] });
+    },
+  });
+}
+
+export const useLateTickets = (userId?: string) =>
+  useQuery({
+    queryKey: ["admin", "tickets", userId ?? "breached"],
+    queryFn: () => api<{ items: AdminTicketRowDTO[] }>(`/admin/tickets${qs(userId ? { userId } : { breached: "true" })}`),
+  });
+
+export const useSettings = () => useQuery({ queryKey: ["admin", "settings"], queryFn: () => api<PlatformSettingsDTO>("/admin/settings") });
+
+export function useSaveSettings() {
+  const done = useInvalidateAdmin();
+  return useMutation({
+    mutationFn: (body: { repairCreditCapBps: number }) => api<PlatformSettingsDTO>("/admin/settings", { method: "PUT", json: body }),
+    onSuccess: done,
+  });
 }

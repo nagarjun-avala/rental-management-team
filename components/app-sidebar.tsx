@@ -13,6 +13,7 @@ import {
   LogOutIcon,
   ScaleIcon,
   ShieldCheckIcon,
+  SlidersHorizontalIcon,
   UsersIcon,
   WalletIcon,
   type LucideIcon,
@@ -51,7 +52,7 @@ interface Item {
   icon: LucideIcon;
   /** Later-phase screens show their phase instead of a live count. */
   phase?: number;
-  count?: "users" | "reported";
+  count?: "users" | "reported" | "disputes";
   /** Hidden unless the admin's role has this permission. */
   needs?: AdminPermission;
 }
@@ -69,7 +70,7 @@ export const NAV: { group: string; items: Item[] }[] = [
     group: "Trust and safety",
     items: [
       { href: "/kyc", label: "KYC review", icon: IdCardIcon, phase: 5 },
-      { href: "/disputes", label: "Disputes", icon: ScaleIcon, phase: 3 },
+      { href: "/disputes", label: "Disputes", icon: ScaleIcon, count: "disputes", needs: "disputes.read" },
       { href: "/hometrust", label: "HomeTrust scores", icon: GaugeIcon, phase: 4 },
     ],
   },
@@ -81,7 +82,13 @@ export const NAV: { group: string; items: Item[] }[] = [
       { href: "/audit", label: "Audit log", icon: BookOpenIcon, needs: "audit.read" },
     ],
   },
-  { group: "Settings", items: [{ href: "/team", label: "Admin team", icon: ShieldCheckIcon, needs: "admins.manage" }] },
+  {
+    group: "Settings",
+    items: [
+      { href: "/settings", label: "Platform settings", icon: SlidersHorizontalIcon },
+      { href: "/team", label: "Admin team", icon: ShieldCheckIcon, needs: "admins.manage" },
+    ],
+  },
 ];
 
 export function isActive(path: string, href: string) {
@@ -97,6 +104,7 @@ export function AppSidebar() {
   const countFor = (c: Item["count"]) => {
     if (!stats || !c) return null;
     if (c === "users") return { n: stats.users.owners + stats.users.tenants, hot: false };
+    if (c === "disputes") return stats.disputes.open ? { n: stats.disputes.open, hot: stats.disputes.unassigned > 0 } : null;
     return stats.listings.reported ? { n: stats.listings.reported, hot: true } : null;
   };
 

@@ -76,7 +76,7 @@ function PayoutDialog({ a, mode, onClose }: { a: AdminPayoutAccountRowDTO | null
           <DialogTitle>{mode === "activate" ? `Link ${a?.owner.name}'s Route account` : `Suspend payouts for ${a?.owner.name}?`}</DialogTitle>
           <DialogDescription>
             {mode === "activate"
-              ? `Create the linked account in the Razorpay Dashboard (Route → Linked Accounts) for ${a?.beneficiaryName}, A/c ending ${a?.bankAccountLast4}, ${a?.ifsc}. Paste its account id here. Tenants can then pay this owner online.`
+              ? `Create the linked account in the Razorpay Dashboard (Route → Accounts → Add Account) for ${a?.beneficiaryName}, A/c ending ${a?.bankAccountLast4}, ${a?.ifsc}. Paste its account id here. Tenants can then pay this owner online.`
               : "Tenants won't be able to pay this owner online until a finance admin links the account again. The owner sees your reason."}
           </DialogDescription>
         </DialogHeader>
@@ -327,7 +327,7 @@ function Payments() {
       {stats.error ? (
         <ErrorState error={stats.error} onRetry={() => stats.refetch()} />
       ) : (
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
           <StatCard label={`Collected, ${month}`} value={s ? inr(s.collectedPaise) : "—"} sub={s ? `${inr(s.onlinePaise)} online · ${inr(s.offlinePaise)} paid to owners` : ""} />
           <StatCard label="Due, not yet paid" value={s ? inr(s.duePaise) : "—"} sub={s ? `${fmtCount(s.paidInvoicesThisMonth)} of ${fmtCount(s.invoicesThisMonth)} ${month} rent invoices paid` : ""} />
           <StatCard label="Overdue" value={s ? inr(s.overduePaise) : "—"} valueClass={s?.overduePaise ? "text-bad-fg" : undefined} sub={s ? `${fmtCount(s.overdueCount)} ${s.overdueCount === 1 ? "invoice" : "invoices"} · ${fmtCount(s.pendingConfirmationCount)} awaiting owner confirmation` : ""} />
@@ -339,7 +339,7 @@ function Payments() {
           />
         </div>
       )}
-      <div className="grid grid-cols-1 items-start gap-5 xl:grid-cols-[minmax(0,1.75fr)_minmax(0,1fr)]">
+      <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1.75fr)_minmax(0,1fr)]">
         <Card className="gap-0 py-0 shadow-none">
           <div className="p-4">
             <Tabs value={tab} onValueChange={setTab}>

@@ -45,8 +45,8 @@ export default function KycPage() {
         tag={<SampleTag phase={5} />}
         description="Check identity and ownership documents. Aadhaar is shown masked; the full number is never stored."
         actions={
-          <Tabs defaultValue="pending" className="max-w-full min-w-0">
-            <TabsList className="max-w-full justify-start overflow-x-auto">
+          <Tabs defaultValue="pending">
+            <TabsList>
               <TabsTrigger value="pending" className="px-3">Pending 42</TabsTrigger>
               <TabsTrigger value="info" className="px-3">Needs info 6</TabsTrigger>
               <TabsTrigger value="approved" className="px-3">Approved</TabsTrigger>
@@ -55,7 +55,7 @@ export default function KycPage() {
           </Tabs>
         }
       />
-      <div className="grid grid-cols-1 items-start gap-5 xl:grid-cols-[340px_minmax(0,1fr)]">
+      <div className="grid items-start gap-5 xl:grid-cols-[340px_minmax(0,1fr)]">
         <Card className="gap-0 overflow-hidden py-0 shadow-none">
           <div className="border-b p-3">
             <div className="relative">

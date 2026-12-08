@@ -30,13 +30,13 @@ export default function HomeTrustPage() {
           </Tabs>
         }
       />
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard label="Median tenant score" value="708" sub={<><span className="font-semibold text-primary">+4</span> in 30 days</>} />
         <StatCard label="Scored tenants" value="7,182" sub="2,178 too new to score" />
         <StatCard label="Score events, 7 days" value="14,906" sub="Payments 71% · tickets 18% · ratings 11%" />
         <StatCard label="Open appeals" value="5" sub="Answer within 7 days" />
       </div>
-      <div className="grid grid-cols-1 items-start gap-5 xl:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
+      <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
         <Card className="shadow-none">
           <CardHeader>
             <CardTitle>Score distribution</CardTitle>
@@ -103,7 +103,7 @@ export default function HomeTrustPage() {
           </CardContent>
         </Card>
       </div>
-      <div className="grid grid-cols-1 items-start gap-5 xl:grid-cols-2">
+      <div className="grid items-start gap-5 xl:grid-cols-2">
         <Card className="shadow-none">
           <CardHeader>
             <CardTitle>Unusual movements</CardTitle>

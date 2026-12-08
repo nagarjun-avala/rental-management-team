@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { Bar, BarChart, CartesianGrid, XAxis, YAxis } from "recharts";
-import { ChevronRightIcon, FlagIcon, GaugeIcon, IdCardIcon, ScaleIcon, type LucideIcon } from "lucide-react";
+import { ChevronRightIcon, FlagIcon, GaugeIcon, IdCardIcon, ScaleIcon, WrenchIcon, type LucideIcon } from "lucide-react";
 import { ActionBadge, TargetLink } from "@/components/activity";
 import { EmptyState, ErrorState, LiveTag, PageHeader, SampleTag, StatCard, UserAvatar } from "@/components/common";
 import { Badge } from "@/components/ui/badge";
@@ -65,7 +65,7 @@ export default function OverviewPage() {
 
       {error && <ErrorState error={error} onRetry={() => refetch()} />}
 
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {isLoading || !s ? (
           Array.from({ length: 4 }, (_, i) => <Skeleton key={i} className="h-[120px] rounded-xl" />)
         ) : (
@@ -111,7 +111,7 @@ export default function OverviewPage() {
         )}
       </div>
 
-      <div className="grid grid-cols-1 gap-5 xl:grid-cols-[minmax(0,1.75fr)_minmax(0,1fr)]">
+      <div className="grid gap-5 xl:grid-cols-[minmax(0,1.75fr)_minmax(0,1fr)]">
         <Card className="shadow-none">
           <CardHeader>
             <CardTitle>New accounts</CardTitle>
@@ -160,13 +160,28 @@ export default function OverviewPage() {
               href="/listings?tab=REPORTED"
             />
             <QueueRow icon={IdCardIcon} title="KYC submissions" detail={DEMO_QUEUES.kyc.detail} count={DEMO_QUEUES.kyc.count} tone="warn" phase={5} href="/kyc" />
-            <QueueRow icon={ScaleIcon} title="Open disputes" detail={DEMO_QUEUES.disputes.detail} count={DEMO_QUEUES.disputes.count} tone="bad" phase={3} href="/disputes" />
+            <QueueRow
+              icon={ScaleIcon}
+              title="Open disputes"
+              detail={s?.disputes.open ? (s.disputes.unassigned ? `${s.disputes.unassigned} not assigned yet` : "All assigned") : "Nothing waiting for a decision"}
+              count={s?.disputes.open ?? 0}
+              tone={s?.disputes.open ? "bad" : "muted"}
+              href="/disputes"
+            />
+            <QueueRow
+              icon={WrenchIcon}
+              title="Tickets past response time"
+              detail={s ? `${s.tickets.open} open tickets across the platform` : "Loading…"}
+              count={s?.tickets.breached ?? 0}
+              tone={s?.tickets.breached ? "warn" : "muted"}
+              href="/disputes#tickets"
+            />
             <QueueRow icon={GaugeIcon} title="Score appeals" detail={DEMO_QUEUES.appeals.detail} count={DEMO_QUEUES.appeals.count} tone="muted" phase={4} href="/hometrust" />
           </CardContent>
         </Card>
       </div>
 
-      <div className="grid grid-cols-1 gap-5 xl:grid-cols-[minmax(0,1.75fr)_minmax(0,1fr)]">
+      <div className="grid gap-5 xl:grid-cols-[minmax(0,1.75fr)_minmax(0,1fr)]">
         {canAudit && (
         <Card className="shadow-none">
           <CardHeader>

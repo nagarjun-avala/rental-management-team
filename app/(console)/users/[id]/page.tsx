@@ -11,11 +11,12 @@ import { Button } from "@/components/ui/button";
 import { Card, CardAction, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { label, moderationLabel } from "@/contracts";
+import { formatINR, label, maintenanceLabel, moderationLabel } from "@/contracts";
 import { DEMO_OWNER_SCORE, DEMO_TENANT_SCORE } from "@/lib/demo";
 import { fmtAgo, fmtDate, inr } from "@/lib/format";
 import { useCan } from "@/lib/auth";
 import { useUser } from "@/lib/queries";
+import { cn } from "@/lib/utils";
 
 function device(ua: string | null) {
   if (!ua) return "Unknown device";
@@ -56,7 +57,7 @@ export default function UserDetailPage({ params }: { params: Promise<{ id: strin
             </div>
           </div>
           {(canSessions || canDisable) && (
-            <div className="ml-auto flex flex-wrap gap-2">
+            <div className="ml-auto flex gap-2">
               {canSessions && (
                 <Button variant="outline" onClick={() => setAction("revoke")} disabled={u.sessions.activeCount === 0}>
                   <KeyRoundIcon /> Sign out all sessions
@@ -83,7 +84,7 @@ export default function UserDetailPage({ params }: { params: Promise<{ id: strin
         )}
       </Card>
 
-      <div className="grid grid-cols-1 gap-5 xl:grid-cols-[minmax(0,1.75fr)_minmax(0,1fr)]">
+      <div className="grid gap-5 xl:grid-cols-[minmax(0,1.75fr)_minmax(0,1fr)]">
         <div className="flex min-w-0 flex-col gap-5">
           {isOwner && (
             <Card className="shadow-none">
@@ -201,9 +202,9 @@ export default function UserDetailPage({ params }: { params: Promise<{ id: strin
               <CardTitle>Account</CardTitle>
             </CardHeader>
             <CardContent>
-              <dl className="grid grid-cols-[130px_minmax(0,1fr)] gap-x-3 gap-y-2.5 text-[13.5px]">
+              <dl className="grid grid-cols-[130px_1fr] gap-x-3 gap-y-2.5 text-[13.5px]">
                 <dt className="text-muted-foreground">User ID</dt>
-                <dd className="font-mono text-[12.5px] break-all">{u.id}</dd>
+                <dd className="font-mono text-[12.5px]">{u.id}</dd>
                 {isOwner ? (
                   <>
                     <dt className="text-muted-foreground">Properties</dt>
@@ -245,6 +246,44 @@ export default function UserDetailPage({ params }: { params: Promise<{ id: strin
               ))}
             </CardContent>
           </Card>
+
+          {(u.tickets || u.disputes) && (
+            <Card className="shadow-none">
+              <CardHeader>
+                <CardTitle>Maintenance and disputes</CardTitle>
+                <CardAction>
+                  <LiveTag />
+                </CardAction>
+              </CardHeader>
+              <CardContent className="flex flex-col gap-3 text-sm">
+                {u.tickets && (
+                  <>
+                    <div className="flex gap-4">
+                      <div><div className="text-[22px] font-bold tabular">{u.tickets.open}</div><div className="text-xs text-muted-foreground">Open tickets</div></div>
+                      <div><div className={cn("text-[22px] font-bold tabular", u.tickets.breached > 0 && "text-bad-fg")}>{u.tickets.breached}</div><div className="text-xs text-muted-foreground">{isOwner ? "Missed response times" : "Tickets answered late"}</div></div>
+                    </div>
+                    {u.tickets.items.slice(0, 5).map((t) => (
+                      <div key={t.id} className="flex items-center gap-2">
+                        <span className="min-w-0 flex-1 truncate">{t.number} · {t.title}</span>
+                        {(t.ackBreached || t.resolveBreached) && <Badge variant="bad">Late</Badge>}
+                        <Badge variant="muted">{maintenanceLabel(t.status)}</Badge>
+                      </div>
+                    ))}
+                  </>
+                )}
+                {!!u.disputes?.length && (
+                  <div className="flex flex-col gap-2 border-t pt-3">
+                    {u.disputes.slice(0, 5).map((d) => (
+                      <Link key={d.id} href="/disputes" className="flex items-center gap-2 hover:underline">
+                        <span className="min-w-0 flex-1 truncate">{d.number} · {maintenanceLabel(d.kind)}{d.amountPaise != null ? ` · ${formatINR(d.amountPaise)}` : ""}</span>
+                        <Badge variant={d.status === "RESOLVED" ? "good" : d.status === "WITHDRAWN" ? "muted" : "bad"}>{maintenanceLabel(d.status)}</Badge>
+                      </Link>
+                    ))}
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+          )}
 
           <Card className="shadow-none">
             <CardHeader>

@@ -1,13 +1,12 @@
 /**
  * Sample data for admin screens whose features arrive in later phases:
- * Phase 3 disputes, Phase 4 HomeTrust scores, Phase 5 KYC and reports.
+ * Phase 4 HomeTrust scores, Phase 5 KYC and reports.
  * Every screen or panel that uses it shows a "Sample data · Phase N" tag.
  */
 import type { Tone } from "@/components/common";
 
 export const DEMO_QUEUES = {
   kyc: { count: 42, detail: "Oldest waiting 31 hours" },
-  disputes: { count: 7, detail: "2 past the 72-hour target" },
   appeals: { count: 5, detail: "Oldest opened 2 days ago" },
 };
 
@@ -51,23 +50,6 @@ export const DEMO_KYC_QUEUE: { name: string; role: "Owner" | "Tenant"; docs: str
   { name: "Manoj Kulkarni", role: "Tenant", docs: "ID + employer letter", waiting: "9h", tone: "muted" },
   { name: "Sunita Joshi", role: "Owner", docs: "ID", waiting: "4h", tone: "muted" },
   { name: "Anil Gupta", role: "Tenant", docs: "ID", waiting: "1h", tone: "muted" },
-];
-
-// ---------- Disputes (Phase 3) ----------
-export const DEMO_DISPUTES: { id: string; property: string; parties: string; type: string; tone: Tone; amount: string; age: string; ageTone: Tone; assignee: string | null }[] = [
-  { id: "DSP-0204", property: "Lakeview Residency 304", parties: "Aarav Mehta vs Ravi Shankar", type: "Deposit deduction", tone: "warn", amount: "₹42,000", age: "4d", ageTone: "bad", assignee: "SD" },
-  { id: "DSP-0203", property: "Palm Court B-12", parties: "Nisha Rao vs Kavya Menon", type: "Repair over cap", tone: "info", amount: "₹12,800", age: "3d", ageTone: "bad", assignee: "MI" },
-  { id: "DSP-0201", property: "Green Arcade 2C", parties: "Karthik S vs Deepak N", type: "Late fee", tone: "muted", amount: "₹1,500", age: "2d", ageTone: "warn", assignee: "AK" },
-  { id: "DSP-0199", property: "Orchid Towers 1105", parties: "Priya N vs Imran Shaikh", type: "Deposit deduction", tone: "warn", amount: "₹96,000", age: "1d", ageTone: "muted", assignee: null },
-  { id: "DSP-0198", property: "Sunrise Villas 7", parties: "Farhan Ali vs Vikram Desai", type: "Rent charge", tone: "muted", amount: "₹24,000", age: "1d", ageTone: "muted", assignee: "SD" },
-  { id: "DSP-0197", property: "Prestige Lakeside 1204", parties: "Sneha Pillai vs Vikram Desai", type: "Unfair review", tone: "muted", amount: "—", age: "6h", ageTone: "muted", assignee: null },
-];
-
-export const DEMO_DISPUTE_TIMELINE: { title: string; when: string; body?: string; who: "owner" | "tenant" | "system" }[] = [
-  { title: "Move-in report, 2 photos of walls", when: "1 Feb 2025 · signed by both", who: "system" },
-  { title: "Owner: deduction of ₹42,000", when: "28 Nov", body: "Painter quote attached (₹28,000). Wardrobe door replaced, invoice ₹14,000.", who: "owner" },
-  { title: "Tenant: disputes ₹34,000", when: "29 Nov", body: "Stayed 22 months. Lease says repainting after 2 years is the owner's cost.", who: "tenant" },
-  { title: "Escalated to HomeLedger", when: "30 Nov · no reply from owner in 48 hours", who: "system" },
 ];
 
 // ---------- HomeTrust (Phase 4) ----------
