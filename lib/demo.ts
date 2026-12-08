@@ -1,44 +1,14 @@
 /**
  * Sample data for admin screens whose features arrive in later phases:
- * Phase 4 HomeTrust scores, Phase 5 KYC and reports.
+ * Phase 5 KYC and reports. (HomeTrust is real since stage 4.)
  * Every screen or panel that uses it shows a "Sample data · Phase N" tag.
  */
 import type { Tone } from "@/components/common";
 
 export const DEMO_QUEUES = {
   kyc: { count: 42, detail: "Oldest waiting 31 hours" },
-  appeals: { count: 5, detail: "Oldest opened 2 days ago" },
 };
 
-type Score = { value: number; band: string; trend: string; categories: { name: string; weight: string; val: number }[] };
-export const DEMO_OWNER_SCORE: Score = {
-  value: 731,
-  band: "Good",
-  trend: "+6 in the last 3 months",
-  categories: [
-    { name: "Maintenance response", weight: "25%", val: 78 },
-    { name: "Expense reimbursement", weight: "15%", val: 70 },
-    { name: "Listing honesty", weight: "15%", val: 92 },
-    { name: "Deposit return", weight: "15%", val: 85 },
-    { name: "Tenant ratings", weight: "15%", val: 80 },
-    { name: "Compliance and KYC", weight: "10%", val: 96 },
-    { name: "Tenant retention", weight: "5%", val: 62 },
-  ],
-};
-export const DEMO_TENANT_SCORE: Score = {
-  value: 768,
-  band: "Good",
-  trend: "+12 in the last 3 months",
-  categories: [
-    { name: "Payment reliability", weight: "30%", val: 96 },
-    { name: "Property care", weight: "15%", val: 88 },
-    { name: "Tenancy stability", weight: "15%", val: 74 },
-    { name: "Conduct and disputes", weight: "15%", val: 91 },
-    { name: "Affordability", weight: "10%", val: 72 },
-    { name: "Verification", weight: "10%", val: 100 },
-    { name: "Owner ratings", weight: "5%", val: 84 },
-  ],
-};
 
 // ---------- KYC (Phase 5) ----------
 export const DEMO_KYC_QUEUE: { name: string; role: "Owner" | "Tenant"; docs: string; waiting: string; tone: Tone }[] = [
@@ -50,22 +20,6 @@ export const DEMO_KYC_QUEUE: { name: string; role: "Owner" | "Tenant"; docs: str
   { name: "Manoj Kulkarni", role: "Tenant", docs: "ID + employer letter", waiting: "9h", tone: "muted" },
   { name: "Sunita Joshi", role: "Owner", docs: "ID", waiting: "4h", tone: "muted" },
   { name: "Anil Gupta", role: "Tenant", docs: "ID", waiting: "1h", tone: "muted" },
-];
-
-// ---------- HomeTrust (Phase 4) ----------
-export const DEMO_SCORE_DIST = [
-  [300, 2], [350, 4], [400, 9], [450, 17], [500, 31], [550, 52], [600, 84], [650, 118], [700, 141], [750, 126], [800, 88], [850, 41],
-] as const;
-export const DEMO_MOVEMENTS: { name: string; role: string; change: string; up: boolean; why: string }[] = [
-  { name: "Farhan Ali", role: "Tenant", change: "648 → 571", up: false, why: "Chargeback on rent + dispute lost" },
-  { name: "Imran Shaikh", role: "Owner", change: "702 → 634", up: false, why: "3 urgent tickets missed" },
-  { name: "Sneha Pillai", role: "Tenant", change: "694 → 778", up: true, why: "KYC verified + 6 on-time payments" },
-  { name: "Deepak N", role: "Owner", change: "655 → 590", up: false, why: "Listing taken down" },
-];
-export const DEMO_APPEALS = [
-  { name: "Karthik S", category: "Payment reliability", text: "Late payment on 1 Nov was a bank outage. UPI reference attached.", age: "2 days" },
-  { name: "Kavya Menon", category: "Tenant ratings", text: "Tenant rating left after a dispute I won.", age: "1 day" },
-  { name: "Divya Prakash", category: "Property care", text: "Ticket marked \"tenant damage\" but it was a burst pipe.", age: "5 hours" },
 ];
 
 // ---------- Reports (Phase 5) ----------

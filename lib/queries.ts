@@ -25,6 +25,12 @@ import type {
   AdminDisputeResolveInput,
   AdminTicketRowDTO,
   PlatformSettingsDTO,
+  AdminScoreMovementDTO,
+  AdminScoreStatsDTO,
+  AdminUserScoresDTO,
+  ScoreAppealDTO,
+  ScoreAppealStatus,
+  SeriousEventKind,
 } from "@/contracts";
 import { api } from "./api";
 
@@ -238,5 +244,32 @@ export function useSaveSettings() {
   return useMutation({
     mutationFn: (body: { repairCreditCapBps: number }) => api<PlatformSettingsDTO>("/admin/settings", { method: "PUT", json: body }),
     onSuccess: done,
+  });
+}
+
+// ---------- Stage 4: HomeTrust ----------
+export const useScoreStats = (enabled = true) => useQuery({ queryKey: ["admin", "scores", "stats"], queryFn: () => api<AdminScoreStatsDTO>("/admin/scores/stats"), enabled });
+export const useScoreMovements = (days = 30) =>
+  useQuery({ queryKey: ["admin", "scores", "movements", days], queryFn: () => api<{ items: AdminScoreMovementDTO[]; days: number }>(`/admin/scores/movements${qs({ days })}`) });
+export const useScoreAppeals = (status?: ScoreAppealStatus, enabled = true) =>
+  useQuery({ queryKey: ["admin", "scores", "appeals", status ?? "all"], queryFn: () => api<{ items: ScoreAppealDTO[] }>(`/admin/scores/appeals${qs({ status })}`), enabled });
+export const useUserScores = (userId: string, enabled = true) =>
+  useQuery({ queryKey: ["admin", "scores", "user", userId], queryFn: () => api<AdminUserScoresDTO>(`/admin/scores/users/${userId}`), enabled });
+
+export function useDecideAppeal() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, decision, correction, note }: { id: string; decision: "UPHOLD" | "REJECT"; correction?: "REMOVE" | "CORRECT"; note: string }) =>
+      api<ScoreAppealDTO>(`/admin/scores/appeals/${id}/decide`, { method: "POST", json: { decision, correction, note } }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["admin"] }),
+  });
+}
+
+export function useRecordSeriousEvent(userId: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (body: { kind: SeriousEventKind; severity: number; occurredOn: string; reason: string }) =>
+      api(`/admin/scores/users/${userId}/serious-events`, { method: "POST", json: body }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["admin"] }),
   });
 }

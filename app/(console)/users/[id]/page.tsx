@@ -3,7 +3,7 @@ import { use, useState } from "react";
 import Link from "next/link";
 import { BanIcon, KeyRoundIcon, MonitorSmartphoneIcon, RefreshCwIcon } from "lucide-react";
 import { History } from "@/components/activity";
-import { EmptyState, ErrorState, ListingStatusBadge, LiveTag, RoleBadge, SampleTag, UserAvatar } from "@/components/common";
+import { EmptyState, ErrorState, ListingStatusBadge, LiveTag, RoleBadge, UserAvatar } from "@/components/common";
 import { useSetCrumb } from "@/components/crumbs";
 import { UserActionDialog, type UserAction } from "@/components/user-dialogs";
 import { Badge } from "@/components/ui/badge";
@@ -12,7 +12,7 @@ import { Card, CardAction, CardContent, CardHeader, CardTitle } from "@/componen
 import { Skeleton } from "@/components/ui/skeleton";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { formatINR, label, maintenanceLabel, moderationLabel } from "@/contracts";
-import { DEMO_OWNER_SCORE, DEMO_TENANT_SCORE } from "@/lib/demo";
+import { UserScoreCard } from "@/components/user-score";
 import { fmtAgo, fmtDate, inr } from "@/lib/format";
 import { useCan } from "@/lib/auth";
 import { useUser } from "@/lib/queries";
@@ -38,7 +38,6 @@ export default function UserDetailPage({ params }: { params: Promise<{ id: strin
   if (!u) return <Skeleton className="h-64 rounded-xl" />;
 
   const isOwner = u.role === "OWNER";
-  const score = isOwner ? DEMO_OWNER_SCORE : DEMO_TENANT_SCORE;
 
   return (
     <>
@@ -285,36 +284,7 @@ export default function UserDetailPage({ params }: { params: Promise<{ id: strin
             </Card>
           )}
 
-          <Card className="shadow-none">
-            <CardHeader>
-              <CardTitle>{isOwner ? "Owner" : "Tenant"} HomeTrust</CardTitle>
-              <CardAction>
-                <SampleTag phase={4} />
-              </CardAction>
-            </CardHeader>
-            <CardContent>
-              <div className="flex items-center gap-3.5">
-                <div className="text-[40px] font-bold tracking-tighter">{score.value}</div>
-                <div>
-                  <Badge variant="good">{score.band}</Badge>
-                  <div className="mt-1 text-[13px] text-muted-foreground">{score.trend}</div>
-                </div>
-              </div>
-              <div className="mt-3.5 flex flex-col gap-2.5">
-                {score.categories.map((c) => (
-                  <div key={c.name}>
-                    <div className="mb-1 flex text-[13px]">
-                      <span>{c.name}</span>
-                      <b className="ml-auto font-semibold">{c.val}</b>
-                    </div>
-                    <div className="h-1.5 overflow-hidden rounded-full bg-muted">
-                      <div className={`h-full rounded-full ${c.val < 65 ? "bg-chart-3" : "bg-primary"}`} style={{ width: `${c.val}%` }} />
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </CardContent>
-          </Card>
+          <UserScoreCard userId={u.id} name={u.name} isOwner={isOwner} />
         </div>
       </div>
       <UserActionDialog action={action} target={u} onClose={() => setAction(null)} />

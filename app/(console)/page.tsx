@@ -13,7 +13,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { useAuth, useCan } from "@/lib/auth";
 import { DEMO_QUEUES } from "@/lib/demo";
 import { fmtAgo, fmtCount, inr } from "@/lib/format";
-import { useStats } from "@/lib/queries";
+import { useScoreAppeals, useStats } from "@/lib/queries";
 
 const chartConfig = {
   tenants: { label: "Tenants", color: "var(--chart-1)" },
@@ -49,6 +49,8 @@ function QueueRow({ icon: Icon, title, detail, count, tone, phase, href }: { ico
 export default function OverviewPage() {
   const { admin } = useAuth();
   const canAudit = useCan("audit.read");
+  const canScores = useCan("scores.read");
+  const appeals = useScoreAppeals("OPEN", canScores);
   const { data: s, error, refetch, isLoading } = useStats();
   const today = new Date().toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "long", timeZone: "Asia/Kolkata" });
   const maxCity = Math.max(1, ...(s?.liveListingsByCity.map((c) => c.count) ?? [1]));
@@ -176,7 +178,16 @@ export default function OverviewPage() {
               tone={s?.tickets.breached ? "warn" : "muted"}
               href="/disputes#tickets"
             />
-            <QueueRow icon={GaugeIcon} title="Score appeals" detail={DEMO_QUEUES.appeals.detail} count={DEMO_QUEUES.appeals.count} tone="muted" phase={4} href="/hometrust" />
+            {canScores && (
+              <QueueRow
+                icon={GaugeIcon}
+                title="Score appeals"
+                detail={appeals.data?.items.length ? `Oldest opened ${fmtAgo(appeals.data.items[0]!.createdAt)}` : "No appeals waiting"}
+                count={appeals.data?.items.length ?? 0}
+                tone={appeals.data?.items.length ? "warn" : "muted"}
+                href="/hometrust"
+              />
+            )}
           </CardContent>
         </Card>
       </div>

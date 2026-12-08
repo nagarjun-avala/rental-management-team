@@ -71,7 +71,7 @@ export const NAV: { group: string; items: Item[] }[] = [
     items: [
       { href: "/kyc", label: "KYC review", icon: IdCardIcon, phase: 5 },
       { href: "/disputes", label: "Disputes", icon: ScaleIcon, count: "disputes", needs: "disputes.read" },
-      { href: "/hometrust", label: "HomeTrust scores", icon: GaugeIcon, phase: 4 },
+      { href: "/hometrust", label: "HomeTrust scores", icon: GaugeIcon, needs: "scores.read" },
     ],
   },
   { group: "Money", items: [{ href: "/payments", label: "Payments and ledger", icon: WalletIcon, needs: "payments.read" }] },
