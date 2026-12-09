@@ -42,9 +42,13 @@ function UsersView() {
   const canSessions = useCan("users.sessions");
   const canDisable = useCan("users.disable");
   const [search, setSearch] = useState(q);
+  // Keep the search box in step when the URL's q changes (back/forward, tab links).
+  const [lastQ, setLastQ] = useState(q);
+  if (q !== lastQ) {
+    setLastQ(q);
+    setSearch(q);
+  }
   const [dialog, setDialog] = useState<{ action: UserAction; user: AdminUserRowDTO } | null>(null);
-
-  useEffect(() => setSearch(q), [q]);
 
   const set = (next: Record<string, string | null>) => {
     const s = new URLSearchParams(params.toString());
