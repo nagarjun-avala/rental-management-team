@@ -54,34 +54,34 @@ Every admin write is recorded in an append-only audit log (a database trigger bl
 | `/listings` | All, reported, live and taken-down listings; review, take down (owner sees the reason), restore, dismiss reports | Real |
 | `/team` | Admin team: add admins, change roles, disable (super admins only) | Real |
 | `/audit` | Audit log with filters | Real |
-| `/kyc` | KYC review | Sample, Phase 5 |
-| `/disputes` | Disputes | Sample, Phase 3 |
+| `/kyc` | KYC review: queue by status, private file links, duplicate flags, approve or reject (kyc.read / kyc.manage) | Real (stage 5) |
+| `/disputes` | Disputes | Real (stage 3) |
 | `/payments` | Payments (search, refund), owner payout accounts (link Razorpay Route account, suspend), ledger entries, live ledger checks and account balances, run billing now | Real (stage 2) |
-| `/hometrust` | HomeTrust scores and appeals | Sample, Phase 4 |
-| `/reports` | Reports | Sample, Phase 5 |
+| `/hometrust` | HomeTrust scores and appeals | Real (stage 4) |
+| `/reviews` | Review moderation: reported, hidden, all; hide or show a comment, dismiss reports | Real (stage 5) |
+| `/reports` | Reports: six reports with CSV runs, city performance, schedules (reports.read / reports.manage) | Real (stage 5) |
 
 ## Structure
 
 ```
-src/
-  app/
-    (console)/         signed-in screens with the sidebar layout
-    login/             sign in
-    globals.css        Tailwind v4 + shadcn theme tokens (HomeLedger palette, .dark)
-    layout.tsx, providers.tsx
-  components/
-    ui/                shadcn/ui component sources
-    app-sidebar.tsx, site-header.tsx, crumbs.tsx    console chrome
-    common.tsx         page header, stat cards, badges, pager, empty/error states
-    user-dialogs.tsx, listing-dialogs.tsx          disable / takedown / restore dialogs
-    activity.tsx       admin history lists
-    theme.tsx          light/dark toggle (localStorage `hl-admin-theme`)
-  contracts/           GENERATED copy of server/src/contracts (run scripts/sync-contracts.sh; don't edit)
-  hooks/use-mobile.ts
-  lib/                 api client, auth, queries, formatting, demo data, utils (cn)
+app/
+  (console)/         signed-in screens with the sidebar layout
+  login/             sign in
+  globals.css        Tailwind v4 + shadcn theme tokens (HomeLedger palette, .dark)
+  layout.tsx, providers.tsx
+components/
+  ui/                shadcn/ui component sources
+  app-sidebar.tsx, site-header.tsx, crumbs.tsx    console chrome
+  common.tsx         page header, stat cards, badges, pager, empty/error states
+  user-dialogs.tsx, listing-dialogs.tsx          disable / takedown / restore dialogs
+  activity.tsx       admin history lists
+  theme.tsx          light/dark toggle (localStorage `hl-admin-theme`)
+contracts/           GENERATED copy of server/src/contracts (run scripts/sync-contracts.sh; don't edit)
+hooks/use-mobile.ts
+lib/                 api client, auth, queries, formatting, utils (cn)
 components.json        shadcn/ui config (shared with tenant/ and owner/)
 ```
 
 ## UI: shadcn/ui
 
-`components.json`, `src/lib/utils.ts` and the theme tokens in `globals.css` are the reference setup that `tenant/` and `owner/` copy. To add a component where `ui.shadcn.com` is blocked, fetch `raw.githubusercontent.com/shadcn-ui/ui/main/apps/v4/registry/new-york-v4/ui/<name>.tsx` into `src/components/ui/` and point its imports at `@/lib/utils` and `@/components/ui/*` (or run `npx shadcn add <name>` where it works).
+`components.json`, `lib/utils.ts` and the theme tokens in `globals.css` are the reference setup that `tenant/` and `owner/` copy. To add a component where `ui.shadcn.com` is blocked, fetch `raw.githubusercontent.com/shadcn-ui/ui/main/apps/v4/registry/new-york-v4/ui/<name>.tsx` into `components/ui/` and point its imports at `@/lib/utils` and `@/components/ui/*` (or run `npx shadcn add <name>` where it works).

@@ -14,6 +14,7 @@ import {
   ScaleIcon,
   ShieldCheckIcon,
   SlidersHorizontalIcon,
+  StarIcon,
   UsersIcon,
   WalletIcon,
   type LucideIcon,
@@ -50,9 +51,7 @@ interface Item {
   href: string;
   label: string;
   icon: LucideIcon;
-  /** Later-phase screens show their phase instead of a live count. */
-  phase?: number;
-  count?: "users" | "reported" | "disputes";
+  count?: "users" | "reported" | "disputes" | "kyc" | "reviews";
   /** Hidden unless the admin's role has this permission. */
   needs?: AdminPermission;
 }
@@ -69,16 +68,17 @@ export const NAV: { group: string; items: Item[] }[] = [
   {
     group: "Trust and safety",
     items: [
-      { href: "/kyc", label: "KYC review", icon: IdCardIcon, phase: 5 },
+      { href: "/kyc", label: "KYC review", icon: IdCardIcon, count: "kyc", needs: "kyc.read" },
       { href: "/disputes", label: "Disputes", icon: ScaleIcon, count: "disputes", needs: "disputes.read" },
       { href: "/hometrust", label: "HomeTrust scores", icon: GaugeIcon, needs: "scores.read" },
+      { href: "/reviews", label: "Review moderation", icon: StarIcon, count: "reviews", needs: "users.read" },
     ],
   },
   { group: "Money", items: [{ href: "/payments", label: "Payments and ledger", icon: WalletIcon, needs: "payments.read" }] },
   {
     group: "Insights",
     items: [
-      { href: "/reports", label: "Reports", icon: ChartColumnIcon, phase: 5 },
+      { href: "/reports", label: "Reports", icon: ChartColumnIcon, needs: "reports.read" },
       { href: "/audit", label: "Audit log", icon: BookOpenIcon, needs: "audit.read" },
     ],
   },
@@ -104,6 +104,8 @@ export function AppSidebar() {
   const countFor = (c: Item["count"]) => {
     if (!stats || !c) return null;
     if (c === "users") return { n: stats.users.owners + stats.users.tenants, hot: false };
+    if (c === "kyc") return stats.kyc.pending ? { n: stats.kyc.pending, hot: stats.kyc.oldestWaitingHours >= 24 } : null;
+    if (c === "reviews") return stats.reviews.openReports ? { n: stats.reviews.openReports, hot: true } : null;
     if (c === "disputes") return stats.disputes.open ? { n: stats.disputes.open, hot: stats.disputes.unassigned > 0 } : null;
     return stats.listings.reported ? { n: stats.listings.reported, hot: true } : null;
   };
@@ -147,7 +149,6 @@ export function AppSidebar() {
                     {c && (
                       <SidebarMenuBadge className={c.hot ? "bg-bad-bg text-bad-fg" : "bg-muted text-muted-foreground"}>{fmtCount(c.n)}</SidebarMenuBadge>
                     )}
-                    {it.phase && <SidebarMenuBadge className="border border-dashed font-medium text-muted-foreground">P{it.phase}</SidebarMenuBadge>}
                   </SidebarMenuItem>
                 );
               })}

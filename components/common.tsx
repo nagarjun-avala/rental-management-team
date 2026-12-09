@@ -13,15 +13,6 @@ import { cn } from "@/lib/utils";
 
 export type Tone = "good" | "warn" | "bad" | "info" | "muted" | "outline";
 
-/** Tag for screens whose feature arrives in a later phase (same wording as tenant/owner apps). */
-export function SampleTag({ phase, short = false }: { phase: number; short?: boolean }) {
-  return (
-    <span className="inline-flex items-center rounded-full border border-dashed px-2.5 py-px text-xs font-semibold whitespace-nowrap text-muted-foreground">
-      {short ? `Phase ${phase}` : `Sample data · Phase ${phase}`}
-    </span>
-  );
-}
-
 /** Marks a panel that shows real data from the API. */
 export function LiveTag() {
   return (
@@ -143,14 +134,3 @@ export function Count({ n }: { n: number }) {
   return <span className="rounded-[5px] bg-muted px-1.5 text-[11px] tabular text-muted-foreground">{fmtCount(n)}</span>;
 }
 
-/** A button on a sample-data screen: explains when the feature arrives instead of doing anything. */
-export function PhaseButton({ phase, children, ...props }: React.ComponentProps<typeof Button> & { phase: number }) {
-  return (
-    <Button {...props} onClick={() => phaseToast(phase)}>
-      {children}
-    </Button>
-  );
-}
-export function phaseToast(phase: number) {
-  import("sonner").then(({ toast }) => toast.info(`This arrives in Phase ${phase}. The screen shows sample data for now.`));
-}

@@ -1,6 +1,19 @@
 "use client";
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type {
+  AdminKycItemDTO,
+  AdminKycListDTO,
+  AdminKycUserDTO,
+  AdminReportKey,
+  AdminReportsOverviewDTO,
+  AdminReviewDTO,
+  AdminReviewListDTO,
+  KycDocStatus,
+  KycDocType,
+  ReportFrequency,
+  ReportRunDTO,
+  ReportScheduleDTO,
+  ReportTableDTO,
   AdminAuditListDTO,
   AdminCreateInput,
   AdminDTO,
@@ -271,5 +284,56 @@ export function useRecordSeriousEvent(userId: string) {
     mutationFn: (body: { kind: SeriousEventKind; severity: number; occurredOn: string; reason: string }) =>
       api(`/admin/scores/users/${userId}/serious-events`, { method: "POST", json: body }),
     onSuccess: () => qc.invalidateQueries({ queryKey: ["admin"] }),
+  });
+}
+
+// ---------- Phase 5 (admin stage 5): KYC, review moderation, reports ----------
+export const useKycQueue = (q: { status?: KycDocStatus; type?: KycDocType; role?: string; q?: string; page?: number }) =>
+  useQuery({ queryKey: ["admin", "kyc", q], queryFn: () => api<AdminKycListDTO>(`/admin/kyc${qs(q)}`), placeholderData: keepPreviousData });
+export const useKycUser = (userId?: string) =>
+  useQuery({ queryKey: ["admin", "kyc", "user", userId], queryFn: () => api<AdminKycUserDTO>(`/admin/kyc/users/${userId}`), enabled: !!userId });
+export function useDecideKyc() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, ...body }: { id: string; decision: "APPROVE" | "REJECT"; reason?: string; legalName?: string; expiresAt?: string; monthlyIncomePaise?: number }) =>
+      api<AdminKycItemDTO>(`/admin/kyc/documents/${id}/decide`, { method: "POST", json: body }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["admin"] }),
+  });
+}
+
+export const useAdminReviews = (filter: "reported" | "hidden" | "all", page = 1) =>
+  useQuery({ queryKey: ["admin", "reviews", filter, page], queryFn: () => api<AdminReviewListDTO>(`/admin/reviews${qs({ filter, page })}`), placeholderData: keepPreviousData });
+export function useModerateReview() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, action, reason }: { id: string; action: "hide" | "unhide" | "dismiss"; reason?: string }) =>
+      api<AdminReviewDTO>(`/admin/reviews/${id}/${action}`, { method: "POST", json: reason ? { reason } : {} }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["admin"] }),
+  });
+}
+
+export const useReportsOverview = () => useQuery({ queryKey: ["admin", "reports"], queryFn: () => api<AdminReportsOverviewDTO>("/admin/reports") });
+export const useReport = (key: AdminReportKey | null, months = 6) =>
+  useQuery({ queryKey: ["admin", "reports", key, months], queryFn: () => api<ReportTableDTO>(`/admin/reports/${key}${qs({ months })}`), enabled: !!key });
+export function useRunReport() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({ key, months }: { key: AdminReportKey; months: number }) => api<{ run: ReportRunDTO; table: ReportTableDTO }>(`/admin/reports/${key}/run`, { method: "POST", json: { months } }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["admin", "reports"] }),
+  });
+}
+export function useSaveSchedule() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, ...body }: { id?: string; key?: AdminReportKey; frequency?: ReportFrequency; recipients?: string[]; enabled?: boolean }) =>
+      id ? api<ReportScheduleDTO>(`/admin/reports/schedules/${id}`, { method: "PATCH", json: body }) : api<ReportScheduleDTO>("/admin/reports/schedules", { method: "POST", json: body }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["admin", "reports"] }),
+  });
+}
+export function useDeleteSchedule() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) => api(`/admin/reports/schedules/${id}`, { method: "DELETE" }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["admin", "reports"] }),
   });
 }

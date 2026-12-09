@@ -1,9 +1,9 @@
 "use client";
 import Link from "next/link";
 import { Bar, BarChart, CartesianGrid, XAxis, YAxis } from "recharts";
-import { ChevronRightIcon, FlagIcon, GaugeIcon, IdCardIcon, ScaleIcon, WrenchIcon, type LucideIcon } from "lucide-react";
+import { ChevronRightIcon, FlagIcon, GaugeIcon, IdCardIcon, ScaleIcon, StarIcon, WrenchIcon, type LucideIcon } from "lucide-react";
 import { ActionBadge, TargetLink } from "@/components/activity";
-import { EmptyState, ErrorState, LiveTag, PageHeader, SampleTag, StatCard, UserAvatar } from "@/components/common";
+import { EmptyState, ErrorState, LiveTag, PageHeader, StatCard, UserAvatar } from "@/components/common";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -11,7 +11,6 @@ import { ChartContainer, ChartLegend, ChartLegendContent, ChartTooltip, ChartToo
 import { Skeleton } from "@/components/ui/skeleton";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { useAuth, useCan } from "@/lib/auth";
-import { DEMO_QUEUES } from "@/lib/demo";
 import { fmtAgo, fmtCount, inr } from "@/lib/format";
 import { useScoreAppeals, useStats } from "@/lib/queries";
 
@@ -25,17 +24,14 @@ function greeting() {
   return h < 12 ? "Good morning" : h < 17 ? "Good afternoon" : "Good evening";
 }
 
-function QueueRow({ icon: Icon, title, detail, count, tone, phase, href }: { icon: LucideIcon; title: string; detail: string; count: number; tone: "warn" | "bad" | "muted"; phase?: number; href: string }) {
+function QueueRow({ icon: Icon, title, detail, count, tone, href }: { icon: LucideIcon; title: string; detail: string; count: number; tone: "warn" | "bad" | "muted"; href: string }) {
   return (
     <Link href={href} className="flex items-center gap-3 rounded-xl border px-3 py-2.5 transition-colors hover:bg-muted/50">
       <div className="flex size-8 items-center justify-center rounded-lg bg-accent text-accent-foreground">
         <Icon className="size-4" />
       </div>
       <div className="min-w-0 flex-1">
-        <div className="flex items-center gap-2">
-          <span className="font-semibold whitespace-nowrap">{title}</span>
-          {phase && <SampleTag phase={phase} short />}
-        </div>
+        <div className="font-semibold whitespace-nowrap">{title}</div>
         <div className="truncate text-[13px] text-muted-foreground">{detail}</div>
       </div>
       <Badge variant={tone} className="text-[13px] tabular">
@@ -161,7 +157,22 @@ export default function OverviewPage() {
               tone={s?.listings.reported ? "warn" : "muted"}
               href="/listings?tab=REPORTED"
             />
-            <QueueRow icon={IdCardIcon} title="KYC submissions" detail={DEMO_QUEUES.kyc.detail} count={DEMO_QUEUES.kyc.count} tone="warn" phase={5} href="/kyc" />
+            <QueueRow
+              icon={IdCardIcon}
+              title="KYC submissions"
+              detail={s?.kyc.pending ? `Oldest waiting ${Math.round(s.kyc.oldestWaitingHours)} hours` : "No documents waiting"}
+              count={s?.kyc.pending ?? 0}
+              tone={s?.kyc.pending ? (s.kyc.oldestWaitingHours >= 24 ? "bad" : "warn") : "muted"}
+              href="/kyc"
+            />
+            <QueueRow
+              icon={StarIcon}
+              title="Reported reviews"
+              detail={s?.reviews.openReports ? "Users flagged these review comments" : "No reported reviews"}
+              count={s?.reviews.openReports ?? 0}
+              tone={s?.reviews.openReports ? "warn" : "muted"}
+              href="/reviews"
+            />
             <QueueRow
               icon={ScaleIcon}
               title="Open disputes"
