@@ -78,7 +78,7 @@ export default function UserDetailPage({ params }: { params: Promise<{ id: strin
         {!u.isActive && (
           <div className="mt-4 rounded-lg bg-bad-bg px-3.5 py-2.5 text-[13px] text-bad-fg">
             Disabled {fmtAgo(u.disabledAt).toLowerCase()}
-            {u.disabledReason && ` · ${moderationLabel(u.disabledReason)}`}. They can't sign in to HomeLedger until an admin re-enables the account.
+            {u.disabledReason && ` · ${moderationLabel(u.disabledReason)}`}. They can&apos;t sign in to HomeLedger until an admin re-enables the account.
           </div>
         )}
       </Card>

@@ -44,6 +44,7 @@ function Thumb({ url, className }: { url: string | null; className?: string }) {
 function DetailPanel({ id, onClose }: { id: string; onClose: () => void }) {
   const { data, error, refetch } = useListing(id);
   const [action, setAction] = useState<ListingAction | null>(null);
+  const canModerate = useCan("listings.moderate");
   if (error) return <ErrorState error={error} onRetry={() => refetch()} />;
   if (!data) return <Skeleton className="h-[520px] rounded-xl" />;
   const { listing: l, reports, owner, history } = data;
@@ -53,7 +54,6 @@ function DetailPanel({ id, onClose }: { id: string; onClose: () => void }) {
   const top = Object.entries(
     open.reduce<Record<string, number>>((acc, r) => ({ ...acc, [r.reason]: (acc[r.reason] ?? 0) + 1 }), {}),
   ).sort((a, b) => b[1] - a[1])[0]?.[0] as ReportReason | undefined;
-  const canModerate = useCan("listings.moderate");
   const canTakeDown = canModerate && !l.takedown && ["DRAFT", "ACTIVE", "PAUSED"].includes(l.status);
 
   return (
