@@ -15,6 +15,7 @@ import {
   ShieldCheckIcon,
   SlidersHorizontalIcon,
   StarIcon,
+  UserCogIcon,
   UsersIcon,
   WalletIcon,
   type LucideIcon,
@@ -87,6 +88,7 @@ export const NAV: { group: string; items: Item[] }[] = [
     items: [
       { href: "/settings", label: "Platform settings", icon: SlidersHorizontalIcon },
       { href: "/team", label: "Admin team", icon: ShieldCheckIcon, needs: "admins.manage" },
+      { href: "/account", label: "My account", icon: UserCogIcon },
     ],
   },
 ];
@@ -176,6 +178,9 @@ export function AppSidebar() {
                   <div className="text-xs text-muted-foreground">{admin?.email}</div>
                 </DropdownMenuLabel>
                 <DropdownMenuSeparator />
+                <DropdownMenuItem onClick={() => router.push("/account")}>
+                  <UserCogIcon /> My account
+                </DropdownMenuItem>
                 <DropdownMenuItem
                   onClick={async () => {
                     await logout();

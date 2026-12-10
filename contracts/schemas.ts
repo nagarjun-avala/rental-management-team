@@ -4,6 +4,7 @@ import {
   ENQUIRY_STATUSES,
   FURNISHING,
   LEASE_STATUSES,
+  LATE_FEE_CAP_TYPES,
   LISTING_KINDS,
   LISTING_STATUSES,
   PROPERTY_TYPES,
@@ -28,11 +29,15 @@ const indianPhone = z
 const pincode = z.string().regex(/^[1-9]\d{5}$/, "Enter a 6-digit PIN code");
 
 // ---------- Auth ----------
+/** Password rule for owner and tenant accounts (sign-up, reset, change). Admins need 12+ (adminPasswordRule). */
+export const passwordRule = z.string().min(8, "At least 8 characters").max(128, "At most 128 characters");
+export const PASSWORD_MIN_LENGTH = 8;
+
 export const registerSchema = z.object({
   name: z.string().trim().min(2).max(80),
   email: z.string().trim().toLowerCase().email(),
   phone: indianPhone.optional(),
-  password: z.string().min(8, "At least 8 characters").max(128),
+  password: passwordRule,
   role: z.enum(SIGNUP_ROLES),
 });
 export type RegisterInput = z.infer<typeof registerSchema>;
@@ -42,6 +47,29 @@ export const loginSchema = z.object({
   password: z.string().min(1).max(128),
 });
 export type LoginInput = z.infer<typeof loginSchema>;
+
+/** POST /auth/password/forgot. Always answers 202 with the same body, whether or not the email has an account. */
+export const forgotPasswordSchema = z.object({
+  email: z.string().trim().toLowerCase().email("Enter a valid email address").max(254),
+});
+export type ForgotPasswordInput = z.infer<typeof forgotPasswordSchema>;
+
+/** POST /auth/password/reset, with the token from the emailed link (it arrives in the link's #fragment). */
+export const resetPasswordSchema = z.object({
+  token: z.string().min(20).max(200),
+  password: passwordRule,
+});
+export type ResetPasswordInput = z.infer<typeof resetPasswordSchema>;
+
+/** POST /auth/password/change (signed in). Other sessions are signed out; this one stays. */
+export const changePasswordSchema = z.object({
+  currentPassword: z.string().min(1, "Enter your current password").max(128),
+  newPassword: passwordRule,
+});
+export type ChangePasswordInput = z.infer<typeof changePasswordSchema>;
+
+/** Minutes a password reset link stays valid. */
+export const PASSWORD_RESET_TTL_MINUTES = 30;
 
 // ---------- Properties ----------
 export const propertyInputSchema = z.object({
@@ -136,7 +164,7 @@ const csv = <T extends readonly [string, ...string[]]>(values: T) =>
     .transform((v) => (Array.isArray(v) ? v : v.split(",").filter(Boolean)))
     .pipe(z.array(z.enum(values)));
 
-export const SEARCH_SORTS = ["newest", "price_asc", "price_desc", "available_soonest"] as const;
+export const SEARCH_SORTS = ["newest", "price_asc", "price_desc", "available_soonest", "rating"] as const;
 
 /** Query-string filters for GET /listings. Prices are paise. */
 export const listingSearchSchema = z.object({
@@ -156,6 +184,14 @@ export const listingSearchSchema = z.object({
   qualifies: boolParam.optional(),
   /** Phase 4: same filter with the score given (the tenant app's server-rendered search passes the tenant's own score). */
   qualifyScore: z.coerce.number().int().min(300).max(900).optional(),
+  /** Reviews: only homes whose tenants rated them at least this (1-5). */
+  minHomeRating: z.coerce.number().min(1).max(5).optional(),
+  /** With minHomeRating: also keep homes that have no reviews yet. */
+  includeUnrated: boolParam.optional(),
+  /** Reviews: only homes whose owner's tenant rating is at least this (1-5). Owner ratings are public (D5.2). */
+  minOwnerRating: z.coerce.number().min(1).max(5).optional(),
+  /** With minOwnerRating: also keep homes whose owner has no reviews yet. */
+  includeUnratedOwners: boolParam.optional(),
   sort: z.enum(SEARCH_SORTS).default("newest"),
   page: z.coerce.number().int().min(1).max(1000).default(1),
   pageSize: z.coerce.number().int().min(1).max(50).default(20),
@@ -183,6 +219,13 @@ export const enquiryInputSchema = z.object({
 export const enquiryStatusSchema = z.object({ status: z.enum(ENQUIRY_STATUSES) });
 
 // ---------- Leases ----------
+/** Checks the late fee cap fields agree with the chosen cap type. Shared by create and draft edits. */
+export function lateFeeCapIssue(v: { lateFeeCapType: string; lateFeeCapBps: number; lateFeeCapPaise: number }): { message: string; path: string[] } | null {
+  if (v.lateFeeCapType === "PERCENT_OF_RENT" && v.lateFeeCapBps < 1) return { message: "Enter the cap as a share of rent, above 0%", path: ["lateFeeCapBps"] };
+  if (v.lateFeeCapType === "FIXED" && v.lateFeeCapPaise < 100) return { message: "Enter a cap of at least ₹1", path: ["lateFeeCapPaise"] };
+  return null;
+}
+
 export const leaseInputSchema = z
   .object({
     listingId: id,
@@ -202,6 +245,12 @@ export const leaseInputSchema = z
     escalationBps: z.number().int().min(0).max(5000).default(500),
     lateFeeGraceDays: z.number().int().min(0).max(30).default(3),
     lateFeePerDayPaise: intPaise.default(0),
+    /** Owner's late fee cap per invoice: none, a share of that invoice's rent, or a fixed amount. */
+    lateFeeCapType: z.enum(LATE_FEE_CAP_TYPES).default("NONE"),
+    /** PERCENT_OF_RENT: basis points of the invoice's rent, 1-10000 (0.01% to 100%). */
+    lateFeeCapBps: z.number().int().min(0).max(10000).default(0),
+    /** FIXED: most late fee one invoice can carry, in paise. */
+    lateFeeCapPaise: intPaise.default(0),
     /** Cap on tenant repair credits per month, basis points of one month's rent (whiteboard: 30%). */
     repairCreditCapBps: z.number().int().min(0).max(10000).default(3000),
     ackHoursUrgent: z.number().int().min(1).max(72).default(4),
@@ -209,7 +258,11 @@ export const leaseInputSchema = z
     depositRefundDays: z.number().int().min(1).max(90).default(30),
     terms: z.string().trim().max(20000).default(""),
   })
-  .refine((v) => v.endDate > v.startDate, { message: "End date must be after start date", path: ["endDate"] });
+  .refine((v) => v.endDate > v.startDate, { message: "End date must be after start date", path: ["endDate"] })
+  .superRefine((v, ctx) => {
+    const issue = lateFeeCapIssue(v);
+    if (issue) ctx.addIssue({ code: "custom", ...issue });
+  });
 export type LeaseInput = z.infer<typeof leaseInputSchema>;
 
 export const leaseNoticeSchema = z.object({
@@ -277,11 +330,14 @@ export type AdminAuditQuery = z.infer<typeof adminAuditQuerySchema>;
 // ---------- Admin accounts ----------
 export const adminLoginSchema = loginSchema;
 
+export const adminPasswordRule = z.string().min(12, "At least 12 characters").max(128, "At most 128 characters");
+export const ADMIN_PASSWORD_MIN_LENGTH = 12;
+
 export const adminCreateSchema = z.object({
   name: z.string().trim().min(2).max(80),
   email: z.string().trim().toLowerCase().email(),
   role: z.enum(ADMIN_ROLES),
-  password: z.string().min(12, "At least 12 characters").max(128),
+  password: adminPasswordRule,
 });
 export type AdminCreateInput = z.infer<typeof adminCreateSchema>;
 
@@ -289,3 +345,10 @@ export const adminUpdateSchema = z
   .object({ role: z.enum(ADMIN_ROLES).optional(), isActive: z.boolean().optional(), note })
   .refine((v) => v.role !== undefined || v.isActive !== undefined, "Change the role or the status");
 export type AdminUpdateInput = z.infer<typeof adminUpdateSchema>;
+
+/** POST /admin/auth/password: an admin changes their own password. Their other sessions are signed out. */
+export const adminChangePasswordSchema = z.object({
+  currentPassword: z.string().min(1, "Enter your current password").max(128),
+  newPassword: adminPasswordRule,
+});
+export type AdminChangePasswordInput = z.infer<typeof adminChangePasswordSchema>;

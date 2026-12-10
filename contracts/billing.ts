@@ -3,6 +3,8 @@
  * Phase 2 contracts: invoices, payments, ledger. Keep enums in sync with prisma/schema.prisma.
  */
 import { z } from "zod";
+import type { LateFeeCapType } from "./enums";
+import { formatINR } from "./money";
 
 export const INVOICE_KINDS = ["RENT", "DEPOSIT"] as const;
 export type InvoiceKind = (typeof INVOICE_KINDS)[number];
@@ -28,7 +30,7 @@ export type TransferStatus = (typeof TRANSFER_STATUSES)[number];
 export const PAYOUT_ACCOUNT_STATUSES = ["PENDING", "ACTIVE", "SUSPENDED"] as const;
 export type PayoutAccountStatus = (typeof PAYOUT_ACCOUNT_STATUSES)[number];
 
-export const LEDGER_ACCOUNTS = ["TENANT_RECEIVABLE", "OWNER_RENT", "DEPOSIT_HELD", "OWNER_RECEIVED", "GATEWAY_CLEARING", "GATEWAY_FEES", "REPAIR_CREDIT", "OWNER_DEDUCTIONS"] as const;
+export const LEDGER_ACCOUNTS = ["TENANT_RECEIVABLE", "OWNER_RENT", "DEPOSIT_HELD", "OWNER_RECEIVED", "GATEWAY_CLEARING", "GATEWAY_FEES", "CONVENIENCE_FEES", "REPAIR_CREDIT", "OWNER_DEDUCTIONS"] as const;
 export type LedgerAccount = (typeof LEDGER_ACCOUNTS)[number];
 
 export const BILLING_LABELS: Record<string, string> = {
@@ -62,6 +64,7 @@ export const BILLING_LABELS: Record<string, string> = {
   OWNER_RECEIVED: "Received by owners",
   GATEWAY_CLEARING: "Gateway clearing",
   GATEWAY_FEES: "Gateway fees",
+  CONVENIENCE_FEES: "Convenience fees",
   INVOICE_ISSUED: "Invoice",
   LATE_FEE: "Late fee",
   INVOICE_VOID: "Invoice voided",
@@ -83,6 +86,7 @@ export const BILLING_LABELS: Record<string, string> = {
   DEPOSIT_DEDUCTION: "Deposit deduction",
   DEPOSIT_CREDIT_SETTLED: "Repair credit returned with deposit",
   DEPOSIT_REFUND: "Deposit refunded",
+  DEPOSIT_TO_RENT: "Rent paid from deposit",
 };
 export const billingLabel = (v: string) => BILLING_LABELS[v] ?? v;
 
@@ -106,8 +110,26 @@ export const offlinePaymentSchema = z.object({
   method: z.enum(OFFLINE_METHODS),
   reference: z.string().trim().max(80).optional().transform((v) => v || undefined),
   paidOn: day,
+  /** Storage key from POST /invoices/:id/proof-upload-url. Tenants must attach one for UPI, bank transfer and cheque. */
+  proofKey: z.string().trim().max(200).optional(),
+});
+/** Methods where a tenant's report needs a proof file (cash and other may not have one). */
+export const PROOF_REQUIRED_METHODS = ["UPI", "BANK_TRANSFER", "CHEQUE"] as const;
+export const proofUploadRequestSchema = z.object({
+  contentType: z.enum(["image/jpeg", "image/png", "image/webp", "application/pdf"]),
+  sizeBytes: z.number().int().positive().max(5 * 1024 * 1024, "Max 5 MB per proof"),
 });
 export type OfflinePaymentInput = z.infer<typeof offlinePaymentSchema>;
+
+/** UPI IDs (VPAs) look like name@bank: letters, digits, dot, hyphen, underscore before the @. */
+export const UPI_ID_RE = /^[a-zA-Z0-9._-]{2,256}@[a-zA-Z][a-zA-Z0-9]{1,63}$/;
+/** Owner: the UPI ID tenants pay rent to. null removes it. */
+export const rentUpiInputSchema = z.object({
+  upiId: z.union([z.string().trim().toLowerCase().regex(UPI_ID_RE, "UPI IDs look like name@okhdfcbank"), z.null()]),
+});
+export type RentUpiInput = z.infer<typeof rentUpiInputSchema>;
+/** A UTR (UPI transaction reference) is 12 digits. */
+export const UTR_RE = /^[0-9]{12}$/;
 
 export const rejectPaymentSchema = z.object({ reason: z.string().trim().min(3).max(300) });
 export const voidInvoiceSchema = z.object({ reason: z.string().trim().min(3).max(300) });
@@ -173,9 +195,15 @@ export interface PaymentDTO {
   status: PaymentStatus;
   amountPaise: number;
   feePaise: number;
+  /** Online only: convenience fee the tenant paid on top of amountPaise. */
+  convenienceFeePaise: number;
+  /** Online only: Route transfer fee. */
+  transferFeePaise: number;
   gateway: string | null;
   gatewayPaymentId: string | null;
   reference: string | null;
+  /** A proof file is attached (GET /payments/:id/proof for a short-lived link). */
+  hasProof: boolean;
   recordedBy: "TENANT" | "OWNER" | null;
   paidAt: string | null;
   confirmedAt: string | null;
@@ -211,6 +239,8 @@ export interface InvoiceDTO {
   depositPaise: number;
   creditPaise: number;
   lateFeePaise: number;
+  /** Most late fee this invoice can carry under the lease's cap; null when the lease has no cap (RENT invoices only). */
+  lateFeeCapPaise: number | null;
   totalPaise: number;
   paidPaise: number;
   /** totalPaise - paidPaise, never below 0. */
@@ -225,8 +255,10 @@ export interface InvoiceDTO {
   monthDays: number;
   issuedAt: string;
   paidAt: string | null;
-  /** Paid on or before the due date (what HomeTrust will count). Null while unpaid. */
+  /** Paid on or before the due date (what HomeTrust will count). Null while unpaid, and for backdated invoices. */
   paidOnTime: boolean | null;
+  /** Rent that fell due before the tenant accepted a backdated lease: due on the acceptance day, no late fees, not scored. */
+  backdated: boolean;
   voidReason: string | null;
   property: { id: string; title: string; locality: string; city: string };
   tenant: { id: string; name: string };
@@ -234,6 +266,12 @@ export interface InvoiceDTO {
   payments: PaymentDTO[];
   /** Whether the tenant can pay this invoice online now (owner has an active payout account and something is outstanding). */
   onlinePayable: boolean;
+  /** Set when the owner takes rent by UPI and something is outstanding: what the tenant's UPI app needs. */
+  upi: { payeeId: string; payeeName: string } | null;
+}
+
+export interface RentUpiDTO {
+  upiId: string | null;
 }
 
 export interface InvoiceListDTO {
@@ -280,7 +318,12 @@ export interface CheckoutDTO {
   paymentId: string;
   gateway: "RAZORPAY" | "MOCK";
   orderId: string;
+  /** What the tenant is charged: invoiceAmountPaise + convenienceFeePaise. */
   amountPaise: number;
+  /** What goes to the invoice (and to the owner). */
+  invoiceAmountPaise: number;
+  /** Covers the gateway's fees, so the owner receives the full invoice amount. */
+  convenienceFeePaise: number;
   currency: "INR";
   /** Razorpay key id (public). Null for the mock gateway. */
   keyId: string | null;
@@ -322,7 +365,8 @@ export interface AdminLedgerListDTO {
 
 export interface AdminPaymentStatsDTO {
   month: string;
-  gateway: "RAZORPAY" | "MOCK";
+  /** NONE: no online checkout (tenants pay owners directly, e.g. UPI to the owner's UPI ID). */
+  gateway: "RAZORPAY" | "MOCK" | "NONE";
   collectedPaise: number;
   collectedCount: number;
   onlinePaise: number;
@@ -360,4 +404,39 @@ export interface BillingRunResultDTO {
   expensesAutoApproved?: number;
   ticketsAutoConfirmed?: number;
   depositsOverdue?: number;
+}
+
+// ---------- Late fee caps (owner's choice per lease) ----------
+
+export interface LateFeeTerms {
+  lateFeePerDayPaise: number;
+  lateFeeGraceDays: number;
+  lateFeeCapType: LateFeeCapType;
+  /** PERCENT_OF_RENT only: basis points of the invoice's rent, e.g. 1000 = 10%. */
+  lateFeeCapBps: number;
+  /** FIXED only: most late fee one invoice can carry. */
+  lateFeeCapPaise: number;
+}
+
+/** Most late fee an invoice with this rent can carry, or null when the lease has no cap. */
+export function lateFeeCapFor(t: Pick<LateFeeTerms, "lateFeeCapType" | "lateFeeCapBps" | "lateFeeCapPaise">, invoiceRentPaise: number): number | null {
+  if (t.lateFeeCapType === "PERCENT_OF_RENT") return Math.floor((invoiceRentPaise * t.lateFeeCapBps) / 10_000);
+  if (t.lateFeeCapType === "FIXED") return t.lateFeeCapPaise;
+  return null;
+}
+
+const pctText = (bps: number) => `${(bps / 100).toLocaleString("en-IN", { maximumFractionDigits: 2 })}%`;
+
+/** The cap in words, e.g. "10% of the month's rent" or "₹1,000". Null when there is no cap. */
+export function lateFeeCapText(t: Pick<LateFeeTerms, "lateFeeCapType" | "lateFeeCapBps" | "lateFeeCapPaise">, money: (paise: number) => string = formatINR): string | null {
+  if (t.lateFeeCapType === "PERCENT_OF_RENT") return `${pctText(t.lateFeeCapBps)} of the month's rent`;
+  if (t.lateFeeCapType === "FIXED") return money(t.lateFeeCapPaise);
+  return null;
+}
+
+/** e.g. "₹100 a day after 3 days' grace, capped at 10% of the month's rent per invoice". `money` formats paise (PDFs pass their own). */
+export function lateFeeTermsText(t: LateFeeTerms, money: (paise: number) => string = formatINR): string {
+  if (!t.lateFeePerDayPaise) return "None";
+  const cap = lateFeeCapText(t, money);
+  return `${money(t.lateFeePerDayPaise)} a day after ${t.lateFeeGraceDays} days' grace, ${cap ? `capped at ${cap} per invoice` : "no cap"}`;
 }
