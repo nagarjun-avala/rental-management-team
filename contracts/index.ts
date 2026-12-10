@@ -7,3 +7,4 @@ export * from "./billing";
 export * from "./maintenance";
 export * from "./scores";
 export * from "./trust";
+export * from "./notifications";

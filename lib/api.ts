@@ -60,7 +60,8 @@ export async function api<T>(path: string, init: RequestInit & { json?: unknown 
   const req = { ...rest, body: json !== undefined ? JSON.stringify(json) : rest.body };
   let res = await raw(path, req);
   // Access token expired (or not loaded yet): refresh once and retry.
-  if (res.status === 401 && !path.startsWith("/admin/auth/")) {
+  // Sign-in routes answer 401 for bad credentials; changing your password is the one /admin/auth route that needs a session.
+  if (res.status === 401 && (!path.startsWith("/admin/auth/") || path === "/admin/auth/password")) {
     if (await refreshSession()) res = await raw(path, req);
   }
   if (res.status === 204) return undefined as T;
