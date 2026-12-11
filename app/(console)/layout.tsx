@@ -17,7 +17,7 @@ export default function ConsoleLayout({ children }: { children: ReactNode }) {
 
 function Console({ children }: { children: ReactNode }) {
   const { admin } = useAuth();
-  // Signed in with a temporary password: nothing else works until it's replaced (the server enforces this too).
+  // Signed in with a first or temporary password from a super admin: nothing else works until it's replaced (the server enforces this too).
   if (admin?.mustChangePassword) return <ForcedPasswordChange admin={admin} />;
   return (
     <>
