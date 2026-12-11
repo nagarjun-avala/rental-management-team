@@ -2,6 +2,7 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import type { AdminDTO, AdminPermission } from "@/contracts";
+import { PageLoader } from "@/components/loading";
 import { onSession, refreshSession } from "./api";
 
 interface AuthState {
@@ -41,7 +42,7 @@ export function RequireAdmin({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (ready && !admin) router.replace(`/login?next=${encodeURIComponent(path)}`);
   }, [ready, admin, router, path]);
-  if (!ready || !admin) return <div className="p-10 text-center text-sm text-muted-foreground">Loading…</div>;
+  if (!ready || !admin) return <PageLoader name="HomeLedger Admin" label="Loading the console" />;
   return <>{children}</>;
 }
 

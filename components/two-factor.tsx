@@ -11,6 +11,7 @@ import { CheckIcon, CopyIcon, DownloadIcon, ShieldCheckIcon, ShieldOffIcon } fro
 import { toast } from "sonner";
 import type { AdminDTO, AdminRecoveryCodesDTO, AdminTwoFactorSetupDTO, AdminTwoFactorStatusDTO } from "@/contracts";
 import { ErrorState } from "@/components/common";
+import { LinesSkeleton } from "@/components/loading";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -263,7 +264,7 @@ export function TwoFactorCard() {
         {status.error ? (
           <ErrorState error={status.error} onRetry={() => status.refetch()} />
         ) : !s ? (
-          <p className="text-sm text-muted-foreground">Loading…</p>
+          <LinesSkeleton lines={2} />
         ) : codes ? (
           <RecoveryCodes codes={codes} onDone={() => setCodes(null)} />
         ) : mode === "setup" ? (

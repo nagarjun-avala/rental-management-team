@@ -9,7 +9,7 @@ import { UserActionDialog, type UserAction } from "@/components/user-dialogs";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardAction, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Skeleton } from "@/components/ui/skeleton";
+import { CardSkeleton, ProfileSkeleton, StatsSkeleton } from "@/components/loading";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { formatINR, label, maintenanceLabel, moderationLabel } from "@/contracts";
 import { UserScoreCard } from "@/components/user-score";
@@ -35,7 +35,17 @@ export default function UserDetailPage({ params }: { params: Promise<{ id: strin
   useSetCrumb(u?.name);
 
   if (error) return <ErrorState error={error} onRetry={() => refetch()} />;
-  if (!u) return <Skeleton className="h-64 rounded-xl" />;
+  if (!u)
+    return (
+      <div className="flex flex-col gap-5" aria-busy aria-label="Loading user">
+        <ProfileSkeleton />
+        <StatsSkeleton count={4} />
+        <div className="grid gap-5 xl:grid-cols-2">
+          <CardSkeleton lines={5} />
+          <CardSkeleton lines={5} />
+        </div>
+      </div>
+    );
 
   const isOwner = u.role === "OWNER";
 

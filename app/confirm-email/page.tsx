@@ -8,6 +8,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { HouseIcon, MailCheckIcon } from "lucide-react";
 import type { AdminDTO, EmailChangedDTO } from "@/contracts";
+import { LinesSkeleton } from "@/components/loading";
 import { ThemeToggle } from "@/components/theme";
 import { Button } from "@/components/ui/button";
 import { ApiError, api, updateSessionAdmin } from "@/lib/api";
@@ -54,7 +55,7 @@ export default function ConfirmEmailPage() {
   const dead = err instanceof ApiError && (err.status === 400 || err.status === 409);
 
   let body;
-  if (token === undefined) body = <p className="text-center text-sm text-muted-foreground">Loading…</p>;
+  if (token === undefined) body = <LinesSkeleton lines={2} />;
   else if (changedTo)
     body = (
       <>

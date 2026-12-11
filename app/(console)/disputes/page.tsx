@@ -231,7 +231,7 @@ function LateTickets() {
         <h3 className="font-semibold">Tickets past their response time</h3>
         <p className="text-[13px] text-muted-foreground">Owners who replied or fixed late. These feed the Maintenance response score in Phase 4.</p>
       </div>
-      {q.isLoading ? <div className="p-4"><TableSkeleton rows={3} /></div> : q.error ? <div className="p-4"><ErrorState error={q.error} /></div> : !q.data?.items.length ? (
+      {q.isLoading ? <TableSkeleton rows={3} /> : q.error ? <div className="p-4"><ErrorState error={q.error} /></div> : !q.data?.items.length ? (
         <div className="p-4"><EmptyState>No late tickets.</EmptyState></div>
       ) : (
         <Table>
@@ -286,7 +286,7 @@ function DisputesView() {
               <TabsList>{TABS.map((t) => <TabsTrigger key={t.v} value={t.v} className="px-3">{t.l}</TabsTrigger>)}</TabsList>
             </Tabs>
           </div>
-          {q.isLoading ? <div className="p-4"><TableSkeleton /></div> : q.error ? <div className="p-4"><ErrorState error={q.error} onRetry={() => q.refetch()} /></div> : !items.length ? (
+          {q.isLoading ? <TableSkeleton /> : q.error ? <div className="p-4"><ErrorState error={q.error} onRetry={() => q.refetch()} /></div> : !items.length ? (
             <div className="p-4"><EmptyState>{tab === "closed" ? "No closed disputes yet." : "Nothing here. Owners and tenants haven't escalated anything."}</EmptyState></div>
           ) : (
             <>

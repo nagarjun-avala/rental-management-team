@@ -164,3 +164,147 @@
 .tabular {
   font-variant-numeric: tabular-nums;
 }
+
+/* ---------- Loading states: skeleton shimmer, top progress bar, full-page loader ---------- */
+:root {
+  --skeleton: color-mix(in oklab, var(--muted) 82%, var(--foreground) 7%);
+  --skeleton-shine: rgba(255, 255, 255, 0.72);
+}
+.dark {
+  --skeleton: color-mix(in oklab, var(--muted) 80%, var(--foreground) 8%);
+  --skeleton-shine: rgba(255, 255, 255, 0.07);
+}
+
+.skeleton {
+  position: relative;
+  overflow: hidden;
+  background-color: var(--skeleton);
+}
+.skeleton::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(90deg, transparent, var(--skeleton-shine), transparent);
+  animation: hl-shimmer 1.5s ease-in-out infinite;
+}
+@keyframes hl-shimmer {
+  to {
+    transform: translateX(100%);
+  }
+}
+
+/* Thin bar at the very top while pages and data load. */
+.hl-progress {
+  position: fixed;
+  inset: 0 auto auto 0;
+  z-index: 100;
+  height: 3px;
+  width: 0;
+  pointer-events: none;
+  border-radius: 0 3px 3px 0;
+  background: linear-gradient(90deg, var(--primary), color-mix(in oklab, var(--primary) 55%, #ffffff 45%));
+  box-shadow: 0 0 10px color-mix(in oklab, var(--primary) 70%, transparent);
+  opacity: 0;
+}
+.hl-progress[data-state="running"] {
+  opacity: 1;
+  animation: hl-creep 8s cubic-bezier(0.08, 0.6, 0.25, 1) forwards;
+}
+.hl-progress[data-state="done"] {
+  width: 100%;
+  opacity: 0;
+  transition:
+    width 0.25s ease-out,
+    opacity 0.35s 0.25s;
+}
+@keyframes hl-creep {
+  0% {
+    width: 0;
+  }
+  30% {
+    width: 55%;
+  }
+  100% {
+    width: 90%;
+  }
+}
+
+/* Full-page loader shown while the session is checked (and the free server wakes up). */
+.hl-loader {
+  background:
+    radial-gradient(ellipse at 50% 30%, color-mix(in oklab, var(--primary) 16%, transparent) 0%, transparent 60%),
+    var(--background);
+}
+.hl-loader-mark {
+  background: linear-gradient(140deg, color-mix(in oklab, var(--primary) 75%, #ffffff 25%), var(--primary));
+  color: var(--primary-foreground);
+  animation: hl-breathe 2.2s ease-in-out infinite;
+}
+@keyframes hl-breathe {
+  0%,
+  100% {
+    transform: scale(1);
+    box-shadow:
+      0 0 0 0 color-mix(in oklab, var(--primary) 0%, transparent),
+      0 8px 30px color-mix(in oklab, var(--primary) 40%, transparent);
+  }
+  50% {
+    transform: scale(1.04);
+    box-shadow:
+      0 0 0 14px color-mix(in oklab, var(--primary) 14%, transparent),
+      0 8px 40px color-mix(in oklab, var(--primary) 60%, transparent);
+  }
+}
+.hl-loader-track {
+  position: relative;
+  overflow: hidden;
+  background: color-mix(in oklab, var(--foreground) 9%, transparent);
+}
+.hl-loader-track::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 40%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, transparent, var(--primary), transparent);
+  animation: hl-sweep 1.3s ease-in-out infinite;
+}
+@keyframes hl-sweep {
+  from {
+    left: -40%;
+  }
+  to {
+    left: 100%;
+  }
+}
+.hl-fade-in {
+  animation: hl-fade-in 0.5s ease-out both;
+}
+@keyframes hl-fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton::after,
+  .hl-loader-track::after {
+    animation: none;
+    display: none;
+  }
+  .hl-loader-mark,
+  .hl-fade-in {
+    animation: none;
+  }
+  .hl-progress[data-state="running"] {
+    animation: none;
+    width: 100%;
+    opacity: 0.55;
+  }
+  .hl-progress[data-state="done"] {
+    transition: opacity 0.2s;
+  }
+}
