@@ -73,7 +73,7 @@ function AddAdminDialog({ open, onClose }: { open: boolean; onClose: () => void 
       <DialogContent className="sm:max-w-[480px]">
         <DialogHeader>
           <DialogTitle>Add an admin</DialogTitle>
-          <DialogDescription>Admin accounts are separate from owner and tenant accounts. Share the password with them in person or through your password manager.</DialogDescription>
+          <DialogDescription>Admin accounts are separate from owner and tenant accounts. Share the password with them in person or through your password manager. They&apos;ll have to choose their own password when they first sign in.</DialogDescription>
         </DialogHeader>
         <form
           className="grid gap-4"
@@ -103,7 +103,7 @@ function AddAdminDialog({ open, onClose }: { open: boolean; onClose: () => void 
             {role && <p className="text-[13px] text-muted-foreground">{ADMIN_ROLE_SUMMARY[role]}</p>}
           </div>
           <div className="grid gap-1.5">
-            <Label htmlFor="a-pw">Temporary password</Label>
+            <Label htmlFor="a-pw">First password</Label>
             <Input id="a-pw" type="password" autoComplete="new-password" required minLength={12} value={password} onChange={(e) => setPassword(e.target.value)} />
             <p className="text-[13px] text-muted-foreground">At least 12 characters.</p>
           </div>
@@ -374,7 +374,7 @@ function TeamView() {
                     <TableCell>
                       <div className="flex flex-wrap gap-1.5">
                         {a.isActive ? <Badge variant="good">Active</Badge> : <Badge variant="bad">Disabled</Badge>}
-                        {a.mustChangePassword && <Badge variant="warn">Temporary password</Badge>}
+                        {a.mustChangePassword && <Badge variant="warn">Must set password</Badge>}
                       </div>
                     </TableCell>
                     <TableCell>{a.twoFactorEnabled ? <Badge variant="good">On</Badge> : <Badge variant="muted">Off</Badge>}</TableCell>
