@@ -1,8 +1,8 @@
 "use client";
 import { useState } from "react";
-import { BanIcon, MoreHorizontalIcon, PlusIcon, RefreshCwIcon, ShieldCheckIcon, UserCogIcon } from "lucide-react";
+import { BanIcon, CheckIcon, CopyIcon, KeyRoundIcon, MoreHorizontalIcon, PlusIcon, RefreshCwIcon, ShieldCheckIcon, ShieldOffIcon, UserCogIcon } from "lucide-react";
 import { toast } from "sonner";
-import { ADMIN_ROLE_PERMISSIONS, ADMIN_ROLE_SUMMARY, ADMIN_ROLES, moderationLabel, type AdminDTO, type AdminRole } from "@/contracts";
+import { ADMIN_ROLE_PERMISSIONS, ADMIN_ROLE_SUMMARY, ADMIN_ROLES, TEMPORARY_PASSWORD_TTL_HOURS, moderationLabel, type AdminDTO, type AdminRole, type AdminTemporaryPasswordDTO } from "@/contracts";
 import { EmptyState, ErrorState, LiveTag, PageHeader, TableSkeleton, UserAvatar } from "@/components/common";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -23,8 +23,8 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Textarea } from "@/components/ui/textarea";
 import { ApiError } from "@/lib/api";
 import { RequirePermission, useAuth } from "@/lib/auth";
-import { fmtAgo, fmtDate } from "@/lib/format";
-import { useCreateAdmin, useTeam, useUpdateAdmin } from "@/lib/queries";
+import { fmtAgo, fmtDate, fmtDateTime } from "@/lib/format";
+import { useCreateAdmin, useResetTwoFactor, useTeam, useTemporaryPassword, useUpdateAdmin } from "@/lib/queries";
 
 const ROLE_TONE: Record<AdminRole, "good" | "info" | "warn" | "muted"> = {
   SUPER_ADMIN: "good",
@@ -206,6 +206,101 @@ function ChangeAdminDialog({ change, onClose }: { change: Change | null; onClose
   );
 }
 
+type Security = { kind: "temp-password" | "reset-2fa"; admin: AdminDTO };
+
+/** Super admin security actions on another admin: temporary password (shown once) and two-factor reset. */
+function SecurityDialog({ action, onClose }: { action: Security | null; onClose: () => void }) {
+  const [note, setNote] = useState("");
+  const [result, setResult] = useState<AdminTemporaryPasswordDTO | null>(null);
+  const [copied, setCopied] = useState(false);
+  const temp = useTemporaryPassword();
+  const reset = useResetTwoFactor();
+  const busy = temp.isPending || reset.isPending;
+  const close = () => {
+    setNote("");
+    setResult(null);
+    setCopied(false);
+    temp.reset();
+    reset.reset();
+    onClose();
+  };
+  const a = action?.admin;
+  async function submit() {
+    if (!action || !a) return;
+    try {
+      if (action.kind === "temp-password") {
+        setResult(await temp.mutateAsync({ id: a.id, note: note || undefined }));
+      } else {
+        await reset.mutateAsync({ id: a.id, note: note || undefined });
+        toast.success(`${a.name}'s two-factor sign-in was reset. They can sign in with their password and set it up again.`);
+        close();
+      }
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "That didn't work. Try again.");
+    }
+  }
+  return (
+    <Dialog open={!!action} onOpenChange={(o) => !o && close()}>
+      <DialogContent className="sm:max-w-[480px]">
+        {action && a && result ? (
+          <>
+            <DialogHeader>
+              <DialogTitle>Temporary password for {a.name}</DialogTitle>
+              <DialogDescription>
+                Share it with them directly, in person or through your password manager. It&apos;s shown only now. They&apos;ll choose their own password right after signing in.
+              </DialogDescription>
+            </DialogHeader>
+            <div className="flex items-center justify-between gap-3 rounded-lg bg-muted px-4 py-3">
+              <code className="font-mono text-lg font-semibold tracking-wider select-all">{result.temporaryPassword}</code>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={async () => {
+                  await navigator.clipboard.writeText(result.temporaryPassword);
+                  setCopied(true);
+                }}
+              >
+                {copied ? <CheckIcon /> : <CopyIcon />} {copied ? "Copied" : "Copy"}
+              </Button>
+            </div>
+            <p className="text-[13px] text-muted-foreground">
+              Works until {fmtDateTime(result.expiresAt)}. {a.twoFactorEnabled ? "Their two-factor sign-in stays on. " : ""}They were signed out everywhere and got an email (without the password).
+            </p>
+            <DialogFooter>
+              <Button onClick={close}>Done</Button>
+            </DialogFooter>
+          </>
+        ) : action && a ? (
+          <>
+            <DialogHeader>
+              <DialogTitle>{action.kind === "temp-password" ? `Set a temporary password for ${a.name}?` : `Reset ${a.name}'s two-factor sign-in?`}</DialogTitle>
+              <DialogDescription>
+                {action.kind === "temp-password"
+                  ? `Their current password stops working and they're signed out everywhere. You'll get a password to pass on; it works for ${TEMPORARY_PASSWORD_TTL_HOURS} hours, and they must choose a new one when they sign in.`
+                  : "Use this when they've lost their phone and recovery codes. They're signed out everywhere, sign in with just their password, and can set two-factor sign-in up again from My account. Make sure it's really them asking."}
+              </DialogDescription>
+            </DialogHeader>
+            <div className="grid gap-1.5">
+              <Label htmlFor="s-note">
+                Note for the audit log <span className="font-normal text-muted-foreground">(optional)</span>
+              </Label>
+              <Textarea id="s-note" value={note} maxLength={1000} placeholder={action.kind === "temp-password" ? "e.g. Forgot password, confirmed on a call" : "e.g. Lost phone, confirmed on a video call"} onChange={(e) => setNote(e.target.value)} />
+            </div>
+            <DialogFooter>
+              <Button variant="outline" onClick={close} disabled={busy}>
+                Cancel
+              </Button>
+              <Button variant={action.kind === "reset-2fa" ? "destructive" : "default"} onClick={submit} disabled={busy}>
+                {busy ? "Working…" : action.kind === "temp-password" ? "Set temporary password" : "Reset two-factor"}
+              </Button>
+            </DialogFooter>
+          </>
+        ) : null}
+      </DialogContent>
+    </Dialog>
+  );
+}
+
 const PERMISSION_LABELS: Record<string, string> = {
   "users.read": "Look up users",
   "users.disable": "Disable accounts",
@@ -221,6 +316,7 @@ function TeamView() {
   const { data, error, refetch, isLoading } = useTeam();
   const [adding, setAdding] = useState(false);
   const [change, setChange] = useState<Change | null>(null);
+  const [security, setSecurity] = useState<Security | null>(null);
   const items = data?.items ?? [];
 
   return (
@@ -249,6 +345,7 @@ function TeamView() {
                 <TableHead className="pl-5">Admin</TableHead>
                 <TableHead>Role</TableHead>
                 <TableHead>Status</TableHead>
+                <TableHead>Two-factor</TableHead>
                 <TableHead>Last sign-in</TableHead>
                 <TableHead>Added</TableHead>
                 <TableHead className="w-12" />
@@ -274,7 +371,13 @@ function TeamView() {
                     <TableCell>
                       <AdminRoleBadge role={a.role} />
                     </TableCell>
-                    <TableCell>{a.isActive ? <Badge variant="good">Active</Badge> : <Badge variant="bad">Disabled</Badge>}</TableCell>
+                    <TableCell>
+                      <div className="flex flex-wrap gap-1.5">
+                        {a.isActive ? <Badge variant="good">Active</Badge> : <Badge variant="bad">Disabled</Badge>}
+                        {a.mustChangePassword && <Badge variant="warn">Temporary password</Badge>}
+                      </div>
+                    </TableCell>
+                    <TableCell>{a.twoFactorEnabled ? <Badge variant="good">On</Badge> : <Badge variant="muted">Off</Badge>}</TableCell>
                     <TableCell className="text-[13px] whitespace-nowrap text-muted-foreground">{fmtAgo(a.lastLoginAt)}</TableCell>
                     <TableCell className="text-[13px] whitespace-nowrap text-muted-foreground">{fmtDate(a.createdAt)}</TableCell>
                     <TableCell>
@@ -285,11 +388,19 @@ function TeamView() {
                               <MoreHorizontalIcon />
                             </Button>
                           </DropdownMenuTrigger>
-                          <DropdownMenuContent align="end" className="w-48">
+                          <DropdownMenuContent align="end" className="w-52">
                             <DropdownMenuLabel className="text-xs text-muted-foreground">{a.name}</DropdownMenuLabel>
                             <DropdownMenuItem onClick={() => setChange({ kind: "role", admin: a })} disabled={!a.isActive}>
                               <UserCogIcon /> Change role
                             </DropdownMenuItem>
+                            <DropdownMenuItem onClick={() => setSecurity({ kind: "temp-password", admin: a })}>
+                              <KeyRoundIcon /> Set temporary password
+                            </DropdownMenuItem>
+                            {a.twoFactorEnabled && (
+                              <DropdownMenuItem onClick={() => setSecurity({ kind: "reset-2fa", admin: a })}>
+                                <ShieldOffIcon /> Reset two-factor
+                              </DropdownMenuItem>
+                            )}
                             <DropdownMenuSeparator />
                             {a.isActive ? (
                               <DropdownMenuItem variant="destructive" onClick={() => setChange({ kind: "disable", admin: a })}>
@@ -344,13 +455,14 @@ function TeamView() {
             </TableBody>
           </Table>
           <p className="mt-3 text-[13px] text-muted-foreground">
-            There is always at least one active super admin: the last one can&apos;t be disabled or demoted. Nobody can change their own role or status.
+            There is always at least one active super admin: the last one can&apos;t be disabled or demoted. Nobody can change their own role or status. Two-factor sign-in is optional; each admin turns it on from My account.
           </p>
         </CardContent>
       </Card>
 
       <AddAdminDialog open={adding} onClose={() => setAdding(false)} />
       <ChangeAdminDialog change={change} onClose={() => setChange(null)} />
+      <SecurityDialog action={security} onClose={() => setSecurity(null)} />
     </>
   );
 }

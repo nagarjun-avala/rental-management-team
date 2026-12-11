@@ -3,7 +3,8 @@
  * My account: the signed-in admin's own account (not platform settings).
  * Profile: edit own name (audited). Email: a new address gets a confirmation link and only replaces the old one when
  * it's opened (then audited, and the old address is told). Security: change own password (12+ characters); other
- * sessions are signed out and the change is recorded in the audit log.
+ * sessions are signed out and the change is recorded in the audit log. Two-factor sign-in: optional authenticator-app
+ * codes with recovery codes (components/two-factor.tsx).
  */
 import { useState, type ComponentProps, type FormEvent } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -11,6 +12,7 @@ import { MailIcon } from "lucide-react";
 import { toast } from "sonner";
 import { ADMIN_PASSWORD_MIN_LENGTH, EMAIL_CHANGE_TTL_MINUTES, moderationLabel, type AdminDTO, type EmailChangeStatusDTO } from "@/contracts";
 import { ErrorState, PageHeader } from "@/components/common";
+import { TwoFactorCard } from "@/components/two-factor";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -250,6 +252,7 @@ export default function AccountPage() {
         </>
       )}
       <ChangePassword />
+      <TwoFactorCard />
     </>
   );
 }
