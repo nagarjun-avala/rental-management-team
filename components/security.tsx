@@ -1,7 +1,8 @@
 "use client";
 /**
  * Account security pieces of the console shell:
- * - ForcedPasswordChange: shown instead of the console after signing in with a temporary password from a super admin.
+ * - ForcedPasswordChange: shown instead of the console after signing in with a password a super admin set: the first
+ *   password of a newly added admin, or a temporary password.
  *   The server refuses every other admin route (PASSWORD_CHANGE_REQUIRED) until the password is replaced.
  * - TwoFactorNudge: two-factor sign-in is optional (Advaith, 2026-12-11) but encouraged; admins without it see this
  *   banner until they set it up or hide it for a week.
@@ -45,7 +46,7 @@ export function ForcedPasswordChange({ admin }: { admin: AdminDTO }) {
       await api("/admin/auth/password", { method: "POST", json: { currentPassword: f.currentPassword, newPassword: f.newPassword } });
       // Same session; reload the admin so mustChangePassword is cleared and the console opens.
       await refreshSession();
-      toast.success("Password set. Welcome back.");
+      toast.success("Password set. Welcome to the console.");
     } catch (e) {
       if (e instanceof ApiError && Object.keys(e.fieldErrors).length) setFe(e.fieldErrors);
       else setErr(e);
@@ -65,10 +66,10 @@ export function ForcedPasswordChange({ admin }: { admin: AdminDTO }) {
         </div>
         <h1 className="text-2xl font-bold tracking-tight">Choose a new password</h1>
         <p className="mt-1 text-sm text-muted-foreground">
-          Hi {admin.name.split(/\s+/)[0]}, you signed in with a temporary password from a super admin. Choose your own password to open the console.
+          Hi {admin.name.split(/\s+/)[0]}, you signed in with a password a super admin set for you. Choose your own password to open the console.
         </p>
         <form onSubmit={submit} className="mt-7 flex flex-col gap-3.5">
-          <Field name="currentPassword" label="Temporary password" autoComplete="current-password" error={fe.currentPassword?.[0]} />
+          <Field name="currentPassword" label="Password you were given" autoComplete="current-password" error={fe.currentPassword?.[0]} />
           <Field name="newPassword" label="New password" autoComplete="new-password" min={ADMIN_PASSWORD_MIN_LENGTH} hint={`At least ${ADMIN_PASSWORD_MIN_LENGTH} characters`} error={fe.newPassword?.[0]} />
           <Field name="confirm" label="Confirm new password" autoComplete="new-password" min={ADMIN_PASSWORD_MIN_LENGTH} error={fe.confirm?.[0]} />
           {err != null && <ErrorState error={err} />}

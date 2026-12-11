@@ -219,6 +219,18 @@ export default function UserDetailPage({ params }: { params: Promise<{ id: strin
                 <dd className="font-medium">{u.activeLeaseCount}</dd>
                 <dt className="text-muted-foreground">Reports filed</dt>
                 <dd className="font-medium">{u.reportsFiled}</dd>
+                {/* Same email, other role: a separate account (own password, KYC, score). Disabling one doesn't disable the other. */}
+                <dt className="text-muted-foreground">{isOwner ? "Tenant account" : "Owner account"}</dt>
+                <dd className="font-medium">
+                  {u.linkedAccount ? (
+                    <Link href={`/users/${u.linkedAccount.id}`} className="inline-flex items-center gap-1.5 hover:underline">
+                      {u.linkedAccount.name}
+                      {!u.linkedAccount.isActive && <Badge variant="bad">Disabled</Badge>}
+                    </Link>
+                  ) : (
+                    <span className="text-muted-foreground">None</span>
+                  )}
+                </dd>
               </dl>
             </CardContent>
           </Card>
