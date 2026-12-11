@@ -6,7 +6,7 @@ import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { Skeleton } from "@/components/ui/skeleton";
+import { RowsSkeleton } from "@/components/loading";
 import { label, type ListingStatus } from "@/contracts";
 import { fmtCount, initials } from "@/lib/format";
 import { cn } from "@/lib/utils";
@@ -101,14 +101,8 @@ export function Pager({ page, pageSize, total, onPage, noun = "results" }: { pag
   );
 }
 
-export function TableSkeleton({ rows = 6 }: { rows?: number }) {
-  return (
-    <div className="space-y-3 p-4">
-      {Array.from({ length: rows }, (_, i) => (
-        <Skeleton key={i} className="h-10 w-full" />
-      ))}
-    </div>
-  );
+export function TableSkeleton({ rows = 6, cols = 3, avatar = true }: { rows?: number; cols?: number; avatar?: boolean }) {
+  return <RowsSkeleton rows={rows} cols={cols} avatar={avatar} />;
 }
 
 export function EmptyState({ children }: { children: ReactNode }) {

@@ -184,7 +184,7 @@ export default function OverviewPage() {
             <QueueRow
               icon={WrenchIcon}
               title="Tickets past response time"
-              detail={s ? `${s.tickets.open} open tickets across the platform` : "Loading…"}
+              detail={s ? `${s.tickets.open} open tickets across the platform` : " "}
               count={s?.tickets.breached ?? 0}
               tone={s?.tickets.breached ? "warn" : "muted"}
               href="/disputes#tickets"
