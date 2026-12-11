@@ -1,12 +1,12 @@
 "use client";
 import { Suspense, useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { HouseIcon, LockIcon } from "lucide-react";
+import { HouseIcon, LockIcon, ShieldCheckIcon } from "lucide-react";
 import { ThemeToggle } from "@/components/theme";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { ApiError, login } from "@/lib/api";
+import { ApiError, isTwoFactorChallenge, login, loginTwoFactor } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 
 function LoginForm() {
@@ -17,12 +17,27 @@ function LoginForm() {
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  /** Set after the password step when the admin has two-factor sign-in on. */
+  const [challenge, setChallenge] = useState<string | null>(null);
   const next = params.get("next");
   const dest = next && next.startsWith("/") && !next.startsWith("//") ? next : "/";
 
   useEffect(() => {
     if (ready && admin) router.replace(dest);
   }, [ready, admin, router, dest]);
+
+  if (challenge)
+    return (
+      <TwoFactorStep
+        challenge={challenge}
+        onDone={() => router.replace(dest)}
+        onRestart={(msg) => {
+          setChallenge(null);
+          setPassword("");
+          setError(msg ?? null);
+        }}
+      />
+    );
 
   return (
     <form
@@ -32,8 +47,9 @@ function LoginForm() {
         setBusy(true);
         setError(null);
         try {
-          await login(email, password);
-          router.replace(dest);
+          const r = await login(email, password);
+          if (isTwoFactorChallenge(r)) setChallenge(r.challengeToken);
+          else router.replace(dest);
         } catch (err) {
           setError(err instanceof ApiError ? err.message : "Could not sign in. Check your connection and try again.");
         } finally {
@@ -57,6 +73,89 @@ function LoginForm() {
       <Button type="submit" size="lg" disabled={busy} className="mt-1">
         {busy ? "Signing in…" : "Sign in"}
       </Button>
+    </form>
+  );
+}
+
+/** Second step: a 6-digit code from the authenticator app, or a recovery code. */
+function TwoFactorStep({ challenge, onDone, onRestart }: { challenge: string; onDone: () => void; onRestart: (msg?: string) => void }) {
+  const [useRecovery, setUseRecovery] = useState(false);
+  const [value, setValue] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  return (
+    <form
+      className="flex flex-col gap-4"
+      onSubmit={async (e) => {
+        e.preventDefault();
+        setBusy(true);
+        setError(null);
+        try {
+          await loginTwoFactor(challenge, useRecovery ? { recoveryCode: value } : { code: value.replace(/\s/g, "") });
+          onDone();
+        } catch (err) {
+          // The ticket expired (or the password changed): start again from the password.
+          if (err instanceof ApiError && err.code === "UNAUTHORIZED") return onRestart(err.message);
+          setError(err instanceof ApiError ? (Object.values(err.fieldErrors)[0]?.[0] ?? err.message) : "Could not sign in. Check your connection and try again.");
+          setValue("");
+        } finally {
+          setBusy(false);
+        }
+      }}
+    >
+      <div className="flex gap-3 rounded-xl bg-muted p-3.5 text-[13px] text-muted-foreground">
+        <ShieldCheckIcon className="mt-0.5 size-4 shrink-0" />
+        <span>
+          {useRecovery
+            ? "Enter one of the recovery codes you saved when you turned on two-factor sign-in. Each code works once."
+            : "Open your authenticator app and enter the 6-digit code for HomeLedger Admin."}
+        </span>
+      </div>
+      <div className="grid gap-1.5">
+        <Label htmlFor="code">{useRecovery ? "Recovery code" : "Authentication code"}</Label>
+        {useRecovery ? (
+          <Input id="code" autoComplete="off" autoFocus required placeholder="ABCDE-FGHJK" maxLength={20} value={value} onChange={(e) => setValue(e.target.value)} className="font-mono tracking-wider uppercase" />
+        ) : (
+          <Input
+            id="code"
+            inputMode="numeric"
+            autoComplete="one-time-code"
+            autoFocus
+            required
+            pattern="[0-9 ]{6,7}"
+            maxLength={7}
+            placeholder="123 456"
+            value={value}
+            onChange={(e) => setValue(e.target.value.replace(/[^0-9 ]/g, ""))}
+            className="font-mono text-lg tracking-[0.3em]"
+          />
+        )}
+      </div>
+      {error && (
+        <p role="alert" className="rounded-lg bg-bad-bg px-3 py-2 text-sm text-bad-fg">
+          {error}
+        </p>
+      )}
+      <Button type="submit" size="lg" disabled={busy} className="mt-1">
+        {busy ? "Checking…" : "Verify and sign in"}
+      </Button>
+      <div className="flex flex-wrap justify-between gap-2 text-[13px] font-medium">
+        <button
+          type="button"
+          className="text-primary"
+          onClick={() => {
+            setUseRecovery(!useRecovery);
+            setValue("");
+            setError(null);
+          }}
+        >
+          {useRecovery ? "Use the authenticator app instead" : "Lost your phone? Use a recovery code"}
+        </button>
+        <button type="button" className="text-muted-foreground" onClick={() => onRestart()}>
+          Back
+        </button>
+      </div>
+      {useRecovery && <p className="text-[13px] text-muted-foreground">No recovery codes left? Ask a super admin to reset your two-factor sign-in.</p>}
     </form>
   );
 }
