@@ -3,6 +3,7 @@ import type {
   EnquiryStatus,
   Furnishing,
   LeaseStatus,
+  LateFeeCapType,
   ListingKind,
   ListingStatus,
   PropertyType,
@@ -23,6 +24,23 @@ export interface UserDTO {
   phone: string | null;
   role: Role;
   createdAt: string;
+}
+
+/** An email change waiting for its confirmation link to be opened (GET /auth/email/change, /admin/auth/email/change). */
+export interface PendingEmailChangeDTO {
+  newEmail: string;
+  expiresAt: string;
+}
+
+export interface EmailChangeStatusDTO {
+  pending: PendingEmailChangeDTO | null;
+  /** False when the server has no email provider: email changes can't be confirmed, so the form is off. */
+  emailEnabled: boolean;
+}
+
+/** POST /auth/email/confirm and /admin/auth/email/confirm. */
+export interface EmailChangedDTO {
+  email: string;
 }
 
 export interface AuthResponse {
@@ -90,7 +108,11 @@ export interface ListingDTO {
   /** Phase 4, listing detail only: the owner's HomeTrust score (null until computed). */
   ownerScore?: { score: number; band: string; lowConfidence: boolean } | null;
   /** Phase 5, listing detail only: the owner's verification badges and rating summary. */
-  ownerTrust?: { badges: string[]; rating: { average: number | null; count: number } };
+  ownerTrust?: { badges: string[]; rating: { average: number | null; count: number } | null };
+  /** Reviews: the home's own star rating from past tenants (search results and detail). */
+  homeRating?: { average: number | null; count: number };
+  /** Reviews: the owner's rating from tenants (search results and detail; owner ratings are public). */
+  ownerRating?: { average: number | null; count: number };
   /** Owner/admin view only: set when HomeLedger took the listing down. */
   takedown?: { at: string; reason: string } | null;
 }
@@ -118,7 +140,8 @@ export interface EnquiryDTO {
   offerKind: "HIGHER_DEPOSIT" | "GUARANTOR" | null;
   offerNote: string | null;
   /** Phase 5, owner lists only: the applicant's verification badges and rating summary. */
-  applicantTrust?: { badges: string[]; rating: { average: number | null; count: number } };
+  /** Rating is null once the viewer may no longer see this tenant's ratings (D5.2: e.g. the enquiry was declined). */
+  applicantTrust?: { badges: string[]; rating: { average: number | null; count: number } | null };
 }
 
 export interface LeaseDTO {
@@ -139,6 +162,10 @@ export interface LeaseDTO {
   escalationBps: number;
   lateFeeGraceDays: number;
   lateFeePerDayPaise: number;
+  /** Owner's late fee cap per invoice (see lateFeeCapFor / lateFeeTermsText in billing contracts). */
+  lateFeeCapType: LateFeeCapType;
+  lateFeeCapBps: number;
+  lateFeeCapPaise: number;
   /** Repair credit cap in force now: the property's override, else the admins' platform default (Phase 3). */
   repairCreditCapBps: number;
   ackHoursUrgent: number;
@@ -179,10 +206,52 @@ export interface AdminDTO {
   isActive: boolean;
   lastLoginAt: string | null;
   createdAt: string;
+  /** Two-factor sign-in (authenticator app) is on. */
+  twoFactorEnabled: boolean;
+  /** Signed in with a temporary password from a super admin: must choose a new password before anything else. */
+  mustChangePassword: boolean;
 }
 
 export interface AdminAuthResponse {
   accessToken: string;
+  admin: AdminDTO;
+}
+
+/** POST /admin/auth/login when the admin has 2FA on: no session yet; send the code to /admin/auth/login/2fa. */
+export interface AdminTwoFactorChallenge {
+  twoFactorRequired: true;
+  challengeToken: string;
+  expiresAt: string;
+}
+
+export type AdminLoginResponse = AdminAuthResponse | AdminTwoFactorChallenge;
+
+export interface AdminTwoFactorStatusDTO {
+  enabled: boolean;
+  enabledAt: string | null;
+  /** Unused recovery codes left. */
+  recoveryCodesLeft: number;
+}
+
+/** POST /admin/auth/2fa/setup: scan the QR (or type the key), then confirm with a code. */
+export interface AdminTwoFactorSetupDTO {
+  /** Base32 key, for typing into the app by hand. */
+  secret: string;
+  otpauthUrl: string;
+  /** The otpauth link as an SVG QR code. */
+  qrSvg: string;
+}
+
+/** Shown once: after turning 2FA on, or after making new codes. */
+export interface AdminRecoveryCodesDTO {
+  codes: string[];
+  status: AdminTwoFactorStatusDTO;
+}
+
+/** POST /admin/team/:id/temporary-password: shown once to the super admin, who passes it on. */
+export interface AdminTemporaryPasswordDTO {
+  temporaryPassword: string;
+  expiresAt: string;
   admin: AdminDTO;
 }
 
@@ -196,7 +265,8 @@ export interface AuditEntryDTO {
   note: string | null;
   ip: string | null;
   createdAt: string;
-  admin: { id: string; name: string };
+  /** Null for self-service account changes an owner or tenant made themselves (user.email.change). */
+  admin: { id: string; name: string } | null;
 }
 
 export interface AdminStatsDTO {

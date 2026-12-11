@@ -27,6 +27,10 @@ export type EnquiryStatus = (typeof ENQUIRY_STATUSES)[number];
 export const LEASE_STATUSES = ["DRAFT", "PENDING_TENANT", "ACTIVE", "NOTICE", "ENDED", "CANCELLED"] as const;
 export type LeaseStatus = (typeof LEASE_STATUSES)[number];
 
+/** How the owner caps the late fee on one rent invoice: no cap, a share of that invoice's rent, or a fixed amount. */
+export const LATE_FEE_CAP_TYPES = ["NONE", "PERCENT_OF_RENT", "FIXED"] as const;
+export type LateFeeCapType = (typeof LATE_FEE_CAP_TYPES)[number];
+
 export const LABELS: Record<string, string> = {
   APARTMENT: "Apartment",
   INDEPENDENT_HOUSE: "Independent house",
@@ -106,6 +110,16 @@ export const ADMIN_ACTIONS = [
   "admin.role.change",
   "admin.disable",
   "admin.enable",
+  "admin.password.change",
+  "admin.name.change",
+  "admin.email.change",
+  "admin.2fa.enable",
+  "admin.2fa.disable",
+  "admin.2fa.recovery_codes.regenerate",
+  "admin.2fa.recovery_code.use",
+  "admin.2fa.reset",
+  "admin.password.temporary",
+  "user.email.change",
   "payment.refund",
   "invoice.void",
   "billing.run",
@@ -170,6 +184,16 @@ export const MODERATION_LABELS: Record<string, string> = {
   "admin.create": "Added admin",
   "admin.role.change": "Changed admin role",
   "admin.disable": "Disabled admin",
+  "admin.password.change": "Changed own password",
+  "admin.name.change": "Changed own name",
+  "admin.email.change": "Changed own email",
+  "admin.2fa.enable": "Turned on two-factor sign-in",
+  "admin.2fa.disable": "Turned off two-factor sign-in",
+  "admin.2fa.recovery_codes.regenerate": "Made new recovery codes",
+  "admin.2fa.recovery_code.use": "Signed in with a recovery code",
+  "admin.2fa.reset": "Reset admin's two-factor sign-in",
+  "admin.password.temporary": "Set temporary password for admin",
+  "user.email.change": "Changed account email (self-service)",
   "admin.enable": "Re-enabled admin",
   SUPER_ADMIN: "Super admin",
   TRUST_SAFETY: "Trust and safety",

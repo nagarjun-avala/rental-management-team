@@ -17,6 +17,7 @@ import type {
   AdminAuditListDTO,
   AdminCreateInput,
   AdminDTO,
+  AdminTemporaryPasswordDTO,
   AdminUpdateInput,
   AdminListingDetailDTO,
   AdminListingListDTO,
@@ -156,6 +157,23 @@ export function useCreateAdmin() {
   const done = useInvalidateAdmin();
   return useMutation({
     mutationFn: (body: AdminCreateInput) => api<AdminDTO>("/admin/team", { method: "POST", json: body }),
+    onSuccess: done,
+  });
+}
+
+/** Super admins: set a temporary password for another admin (returned once) or reset their two-factor sign-in. */
+export function useTemporaryPassword() {
+  const done = useInvalidateAdmin();
+  return useMutation({
+    mutationFn: ({ id, note }: { id: string; note?: string }) => api<AdminTemporaryPasswordDTO>(`/admin/team/${id}/temporary-password`, { method: "POST", json: { note } }),
+    onSuccess: done,
+  });
+}
+
+export function useResetTwoFactor() {
+  const done = useInvalidateAdmin();
+  return useMutation({
+    mutationFn: ({ id, note }: { id: string; note?: string }) => api<AdminDTO>(`/admin/team/${id}/2fa/reset`, { method: "POST", json: { note } }),
     onSuccess: done,
   });
 }

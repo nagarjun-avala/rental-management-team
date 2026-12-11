@@ -2,7 +2,7 @@
 import { Suspense, useEffect, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { SearchIcon } from "lucide-react";
-import { ActionBadge, TargetLink } from "@/components/activity";
+import { ActionBadge, TargetLink, actorName } from "@/components/activity";
 import { EmptyState, ErrorState, LiveTag, PageHeader, Pager, TableSkeleton } from "@/components/common";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -126,7 +126,7 @@ function AuditView() {
               {data.items.map((a) => (
                 <TableRow key={a.id}>
                   <TableCell className="pl-4 text-[13px] whitespace-nowrap text-muted-foreground tabular">{fmtDateTime(a.createdAt)}</TableCell>
-                  <TableCell className="text-[13px] whitespace-nowrap">{a.admin.name}</TableCell>
+                  <TableCell className="text-[13px] whitespace-nowrap">{actorName(a)}</TableCell>
                   <TableCell>
                     <ActionBadge action={a.action} mono />
                   </TableCell>

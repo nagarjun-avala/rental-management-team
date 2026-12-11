@@ -1,5 +1,5 @@
 "use client";
-import type { AdminAuthResponse, ApiErrorBody } from "@/contracts";
+import type { AdminAuthResponse, AdminDTO, AdminLoginResponse, AdminTwoFactorChallenge, ApiErrorBody } from "@/contracts";
 import { ADMIN_APP, APP_HEADER } from "@/contracts";
 
 /**
@@ -25,6 +25,23 @@ export function setSession(r: AdminAuthResponse | null) {
   accessToken = r?.accessToken ?? null;
   listeners.forEach((l) => l(r));
 }
+/** After the admin edits their own profile: same session, updated name/email everywhere it's shown. */
+export function updateSessionAdmin(admin: AdminDTO) {
+  if (accessToken) setSession({ accessToken, admin });
+}
+
+/** /admin/auth routes that need a session (sign-in routes answer 401 for bad credentials and must not retry). */
+const SIGNED_IN_AUTH_ROUTES = new Set([
+  "/admin/auth/password",
+  "/admin/auth/me",
+  "/admin/auth/email/change",
+  "/admin/auth/2fa",
+  "/admin/auth/2fa/setup",
+  "/admin/auth/2fa/enable",
+  "/admin/auth/2fa/disable",
+  "/admin/auth/2fa/recovery-codes",
+]);
+
 export function onSession(l: (r: AdminAuthResponse | null) => void) {
   listeners.add(l);
   return () => listeners.delete(l);
@@ -60,7 +77,8 @@ export async function api<T>(path: string, init: RequestInit & { json?: unknown 
   const req = { ...rest, body: json !== undefined ? JSON.stringify(json) : rest.body };
   let res = await raw(path, req);
   // Access token expired (or not loaded yet): refresh once and retry.
-  if (res.status === 401 && !path.startsWith("/admin/auth/")) {
+  // Sign-in routes answer 401 for bad credentials; only the signed-in /admin/auth routes refresh and retry.
+  if (res.status === 401 && (!path.startsWith("/admin/auth/") || SIGNED_IN_AUTH_ROUTES.has(path))) {
     if (await refreshSession()) res = await raw(path, req);
   }
   if (res.status === 204) return undefined as T;
@@ -72,8 +90,18 @@ export async function api<T>(path: string, init: RequestInit & { json?: unknown 
   return body as T;
 }
 
-export async function login(email: string, password: string) {
-  const r = await api<AdminAuthResponse>("/admin/auth/login", { method: "POST", json: { email, password } });
+export const isTwoFactorChallenge = (r: AdminLoginResponse): r is AdminTwoFactorChallenge => "twoFactorRequired" in r && r.twoFactorRequired === true;
+
+/** Password step. With two-factor sign-in on, returns a challenge (no session yet): finish with loginTwoFactor. */
+export async function login(email: string, password: string): Promise<AdminLoginResponse> {
+  const r = await api<AdminLoginResponse>("/admin/auth/login", { method: "POST", json: { email, password } });
+  if (!isTwoFactorChallenge(r)) setSession(r);
+  return r;
+}
+
+/** Second sign-in step: a code from the authenticator app, or one recovery code. */
+export async function loginTwoFactor(challengeToken: string, second: { code: string } | { recoveryCode: string }) {
+  const r = await api<AdminAuthResponse>("/admin/auth/login/2fa", { method: "POST", json: { challengeToken, ...second } });
   setSession(r);
   return r;
 }

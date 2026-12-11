@@ -33,6 +33,9 @@ export function targetHref(a: Pick<AuditEntryDTO, "targetType" | "targetId">) {
   return `/listings?id=${a.targetId}`;
 }
 
+/** Who made an audit entry: an admin, or the owner/tenant themselves (self-service changes such as their email). */
+export const actorName = (a: AuditEntryDTO) => a.admin?.name ?? "User (self-service)";
+
 /** Compact timeline of audit entries (user and listing detail pages). */
 export function History({ items, empty }: { items: AuditEntryDTO[]; empty: string }) {
   if (!items.length) return <p className="text-sm text-muted-foreground">{empty}</p>;
@@ -43,7 +46,7 @@ export function History({ items, empty }: { items: AuditEntryDTO[]; empty: strin
           <span className="absolute top-1 -left-[27px] size-3 rounded-full border-2 border-primary bg-card" />
           <div className="text-sm">
             <b className="font-semibold">{moderationLabel(h.action)}</b>
-            <span className="text-muted-foreground"> · {h.admin.name} · {fmtAgo(h.createdAt)}</span>
+            <span className="text-muted-foreground"> · {actorName(h)} · {fmtAgo(h.createdAt)}</span>
           </div>
           {(h.reason || h.note) && (
             <div className="text-[13px] text-muted-foreground">
