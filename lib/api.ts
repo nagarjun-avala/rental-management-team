@@ -1,5 +1,5 @@
 "use client";
-import type { AdminAuthResponse, ApiErrorBody } from "@/contracts";
+import type { AdminAuthResponse, AdminDTO, ApiErrorBody } from "@/contracts";
 import { ADMIN_APP, APP_HEADER } from "@/contracts";
 
 /**
@@ -25,6 +25,14 @@ export function setSession(r: AdminAuthResponse | null) {
   accessToken = r?.accessToken ?? null;
   listeners.forEach((l) => l(r));
 }
+/** After the admin edits their own profile: same session, updated name/email everywhere it's shown. */
+export function updateSessionAdmin(admin: AdminDTO) {
+  if (accessToken) setSession({ accessToken, admin });
+}
+
+/** /admin/auth routes that need a session (sign-in routes answer 401 for bad credentials and must not retry). */
+const SIGNED_IN_AUTH_ROUTES = new Set(["/admin/auth/password", "/admin/auth/me", "/admin/auth/email/change"]);
+
 export function onSession(l: (r: AdminAuthResponse | null) => void) {
   listeners.add(l);
   return () => listeners.delete(l);
@@ -60,8 +68,8 @@ export async function api<T>(path: string, init: RequestInit & { json?: unknown 
   const req = { ...rest, body: json !== undefined ? JSON.stringify(json) : rest.body };
   let res = await raw(path, req);
   // Access token expired (or not loaded yet): refresh once and retry.
-  // Sign-in routes answer 401 for bad credentials; changing your password is the one /admin/auth route that needs a session.
-  if (res.status === 401 && (!path.startsWith("/admin/auth/") || path === "/admin/auth/password")) {
+  // Sign-in routes answer 401 for bad credentials; only the signed-in /admin/auth routes refresh and retry.
+  if (res.status === 401 && (!path.startsWith("/admin/auth/") || SIGNED_IN_AUTH_ROUTES.has(path))) {
     if (await refreshSession()) res = await raw(path, req);
   }
   if (res.status === 204) return undefined as T;

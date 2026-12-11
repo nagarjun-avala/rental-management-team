@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { Bar, BarChart, CartesianGrid, XAxis, YAxis } from "recharts";
 import { ChevronRightIcon, FlagIcon, GaugeIcon, IdCardIcon, ScaleIcon, StarIcon, WrenchIcon, type LucideIcon } from "lucide-react";
-import { ActionBadge, TargetLink } from "@/components/activity";
+import { ActionBadge, TargetLink, actorName } from "@/components/activity";
 import { EmptyState, ErrorState, LiveTag, PageHeader, StatCard, UserAvatar } from "@/components/common";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -235,8 +235,8 @@ export default function OverviewPage() {
                     <TableRow key={a.id}>
                       <TableCell>
                         <div className="flex items-center gap-2">
-                          <UserAvatar name={a.admin.name} className="size-7" />
-                          {a.admin.name}
+                          <UserAvatar name={actorName(a)} className="size-7" />
+                          {actorName(a)}
                         </div>
                       </TableCell>
                       <TableCell>
