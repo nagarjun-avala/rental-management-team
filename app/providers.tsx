@@ -4,6 +4,7 @@ import { useState, type ReactNode } from "react";
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { AuthProvider } from "@/lib/auth";
+import { TopProgressBar } from "@/components/loading";
 
 export function Providers({ children }: { children: ReactNode }) {
   const [client] = useState(
@@ -11,6 +12,7 @@ export function Providers({ children }: { children: ReactNode }) {
   );
   return (
     <QueryClientProvider client={client}>
+      <TopProgressBar />
       <AuthProvider>
         <TooltipProvider delayDuration={200}>{children}</TooltipProvider>
         <Toaster position="bottom-right" />
