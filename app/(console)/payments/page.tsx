@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
 import Link from "next/link";
-import { CheckCircle2Icon, PlayIcon, SearchIcon, TriangleAlertIcon } from "lucide-react";
+import { CheckCircle2Icon, PlayIcon, SearchIcon, TriangleAlertIcon, WalletIcon, ReceiptIcon, ArrowLeftRightIcon } from "lucide-react";
 import { toast } from "sonner";
 import { billingLabel, PAYMENT_STATUSES, type AdminPaymentRowDTO, type AdminPayoutAccountRowDTO } from "@/contracts";
 import { EmptyState, ErrorState, LiveTag, PageHeader, Pager, StatCard, TableSkeleton, type Tone } from "@/components/common";
@@ -328,11 +328,11 @@ function Payments() {
         <ErrorState error={stats.error} onRetry={() => stats.refetch()} />
       ) : (
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-          <StatCard label={`Collected, ${month}`} value={s ? inr(s.collectedPaise) : "—"} sub={s ? `${inr(s.onlinePaise)} online · ${inr(s.offlinePaise)} paid to owners` : ""} />
-          <StatCard label="Due, not yet paid" value={s ? inr(s.duePaise) : "—"} sub={s ? `${fmtCount(s.paidInvoicesThisMonth)} of ${fmtCount(s.invoicesThisMonth)} ${month} rent invoices paid` : ""} />
-          <StatCard label="Overdue" value={s ? inr(s.overduePaise) : "—"} valueClass={s?.overduePaise ? "text-bad-fg" : undefined} sub={s ? `${fmtCount(s.overdueCount)} ${s.overdueCount === 1 ? "invoice" : "invoices"} · ${fmtCount(s.pendingConfirmationCount)} awaiting owner confirmation` : ""} />
+          <StatCard label={`Collected, ${month}`} icon={WalletIcon} tone="teal" value={s ? inr(s.collectedPaise) : "—"} sub={s ? `${inr(s.onlinePaise)} online · ${inr(s.offlinePaise)} paid to owners` : ""} />
+          <StatCard label="Due, not yet paid" icon={ReceiptIcon} tone="blue" value={s ? inr(s.duePaise) : "—"} sub={s ? `${fmtCount(s.paidInvoicesThisMonth)} of ${fmtCount(s.invoicesThisMonth)} ${month} rent invoices paid` : ""} />
+          <StatCard label="Overdue" icon={TriangleAlertIcon} tone="pink" value={s ? inr(s.overduePaise) : "—"} valueClass={s?.overduePaise ? "text-bad-fg" : undefined} sub={s ? `${fmtCount(s.overdueCount)} ${s.overdueCount === 1 ? "invoice" : "invoices"} · ${fmtCount(s.pendingConfirmationCount)} awaiting owner confirmation` : ""} />
           <StatCard
-            label="Transfers to owners"
+            label="Transfers to owners" icon={ArrowLeftRightIcon} tone="indigo"
             value={s ? (s.transfersFailed ? `${s.transfersFailed} failed` : s.transfersPending ? `${s.transfersPending} pending` : "All settled") : "—"}
             valueClass={s?.transfersFailed ? "text-bad-fg" : undefined}
             sub={s ? `${fmtCount(s.payoutAccountsPending)} payout ${s.payoutAccountsPending === 1 ? "account needs" : "accounts need"} linking · ${fmtCount(s.failedThisMonth)} failed checkouts` : ""}

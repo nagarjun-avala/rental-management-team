@@ -270,7 +270,6 @@ export function ProfileSkeleton({ className }: { className?: string }) {
 export function PageSkeleton() {
   return (
     <div className="flex flex-col gap-5" aria-busy aria-label="Loading">
-      <HeaderSkeleton />
       <StatsSkeleton count={3} className="xl:grid-cols-3" />
       <Card className="gap-0 overflow-hidden p-0 shadow-none">
         <div className="border-b px-4 py-3">
