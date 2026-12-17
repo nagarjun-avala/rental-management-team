@@ -1,9 +1,8 @@
 "use client";
 import type { ReactNode } from "react";
-import { AppSidebar } from "@/components/app-sidebar";
 import { CrumbProvider } from "@/components/crumbs";
+import { HeroProvider } from "@/components/hero";
 import { SiteHeader } from "@/components/site-header";
-import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
 import { ForcedPasswordChange, TwoFactorNudge } from "@/components/security";
 import { RequireAdmin, useAuth } from "@/lib/auth";
 
@@ -22,16 +21,15 @@ function Console({ children }: { children: ReactNode }) {
   return (
     <>
       <CrumbProvider>
-        <SidebarProvider>
-          <AppSidebar />
-          <SidebarInset className="min-w-0">
-            <SiteHeader />
-            <div className="flex flex-col gap-5 px-4 pt-7 pb-10 md:px-8">
-              {admin && <TwoFactorNudge admin={admin} />}
+        <HeroProvider>
+          <div className="min-h-svh">
+            <SiteHeader notice={admin && <TwoFactorNudge admin={admin} />} />
+            {/* Pulled up so the first cards overlap the bottom of the gradient header. */}
+            <main className="relative mx-auto -mt-14 flex w-full max-w-[1600px] min-w-0 flex-col gap-5 px-4 pb-10 md:px-9">
               {children}
-            </div>
-          </SidebarInset>
-        </SidebarProvider>
+            </main>
+          </div>
+        </HeroProvider>
       </CrumbProvider>
     </>
   );

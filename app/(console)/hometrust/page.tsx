@@ -2,7 +2,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { Bar, BarChart, Cell, XAxis } from "recharts";
-import { ShieldCheckIcon } from "lucide-react";
+import { ShieldCheckIcon, GaugeIcon, UsersIcon, ActivityIcon, FlagIcon } from "lucide-react";
 import { HTS_MODEL, type CategoryModel, type Role, type ScoreAppealDTO } from "@/contracts";
 import { EmptyState, ErrorState, LiveTag, PageHeader, StatCard, TableSkeleton } from "@/components/common";
 import { Badge } from "@/components/ui/badge";
@@ -87,10 +87,10 @@ function HomeTrust() {
       />
       {stats.error && <ErrorState error={stats.error} onRetry={() => stats.refetch()} />}
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <StatCard label={`Average ${noun} score`} value={r?.average ?? "–"} sub={r ? `${fmtCount(r.lowConfidence)} still building history` : " "} />
-        <StatCard label={`Scored ${noun}s`} value={fmtCount(scored)} sub={r ? `of ${fmtCount(r.users)} active ${noun}s` : " "} />
-        <StatCard label="Score events, 30 days" value={fmtCount(stats.data?.events30d ?? 0)} sub={`${stats.data?.seriousEvents90d ?? 0} serious events in 90 days`} />
-        <StatCard label="Open appeals" value={stats.data?.openAppeals ?? "–"} sub="Answer within 7 days" />
+        <StatCard label={`Average ${noun} score`} icon={GaugeIcon} tone="indigo" value={r?.average ?? "–"} sub={r ? `${fmtCount(r.lowConfidence)} still building history` : " "} />
+        <StatCard label={`Scored ${noun}s`} icon={UsersIcon} tone="teal" value={fmtCount(scored)} sub={r ? `of ${fmtCount(r.users)} active ${noun}s` : " "} />
+        <StatCard label="Score events, 30 days" icon={ActivityIcon} tone="blue" value={fmtCount(stats.data?.events30d ?? 0)} sub={`${stats.data?.seriousEvents90d ?? 0} serious events in 90 days`} />
+        <StatCard label="Open appeals" icon={FlagIcon} tone="amber" value={stats.data?.openAppeals ?? "–"} sub="Answer within 7 days" />
       </div>
       <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
         <Card className="shadow-none">

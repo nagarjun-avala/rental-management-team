@@ -5,99 +5,99 @@
 @custom-variant dark (&:is(.dark *));
 
 /*
- * HomeLedger tokens (same palette as tenant/ and owner/) mapped onto the shadcn/ui variable names,
+ * HomeLedger admin tokens (cool slate + indigo, gradient header design) mapped onto the shadcn/ui variable names,
  * so stock shadcn components pick up the brand without edits.
  */
 :root {
-  --radius: 0.625rem;
-  --background: #f2f5f3;
-  --foreground: #10201d;
+  --radius: 0.875rem;
+  --background: #f4f6fb;
+  --foreground: #121826;
   --card: #ffffff;
-  --card-foreground: #10201d;
+  --card-foreground: #121826;
   --popover: #ffffff;
-  --popover-foreground: #10201d;
-  --primary: #0a6b58;
+  --popover-foreground: #121826;
+  --primary: #4f46e5;
   --primary-foreground: #ffffff;
-  --secondary: #e7eeeb;
-  --secondary-foreground: #10201d;
-  --muted: #e7eeeb;
-  --muted-foreground: #4f625d;
-  --accent: #d8eee8;
-  --accent-foreground: #064a3c;
-  --destructive: #c0392b;
-  --border: #d5deda;
-  --input: #d5deda;
-  --ring: #0a6b58;
-  --chart-1: #0a6b58;
-  --chart-2: #1b4f9e;
-  --chart-3: #c98a12;
-  --chart-4: #9c2a22;
-  --chart-5: #4f625d;
-  --sidebar: #fbfcfb;
-  --sidebar-foreground: #10201d;
-  --sidebar-primary: #0a6b58;
+  --secondary: #f1f3f8;
+  --secondary-foreground: #121826;
+  --muted: #f1f3f8;
+  --muted-foreground: #5b6477;
+  --accent: #eef0ff;
+  --accent-foreground: #3730a3;
+  --destructive: #dc2626;
+  --border: #e6e9f2;
+  --input: #dfe3ee;
+  --ring: #6366f1;
+  --chart-1: #6366f1;
+  --chart-2: #14b8a6;
+  --chart-3: #f59e0b;
+  --chart-4: #ef4444;
+  --chart-5: #94a0bb;
+  --sidebar: #ffffff;
+  --sidebar-foreground: #121826;
+  --sidebar-primary: #4f46e5;
   --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: #d8eee8;
-  --sidebar-accent-foreground: #064a3c;
-  --sidebar-border: #d5deda;
-  --sidebar-ring: #0a6b58;
+  --sidebar-accent: #eef0ff;
+  --sidebar-accent-foreground: #3730a3;
+  --sidebar-border: #e6e9f2;
+  --sidebar-ring: #6366f1;
   /* status tints (badges, callouts) */
-  --good-bg: #d8eee8;
-  --good-fg: #064a3c;
-  --warn-bg: #fbebc8;
-  --warn-fg: #7a4f00;
-  --bad-bg: #faddd9;
-  --bad-fg: #9c2a22;
-  --info-bg: #dce8fa;
-  --info-fg: #1b4f9e;
-  --selected: #e4f3ee;
+  --good-bg: #dcf7ef;
+  --good-fg: #0f7a60;
+  --warn-bg: #fef3c7;
+  --warn-fg: #a16207;
+  --bad-bg: #fee2e2;
+  --bad-fg: #c42727;
+  --info-bg: #e6ebff;
+  --info-fg: #4338ca;
+  --selected: #f0f1ff;
 }
 
 .dark {
-  --background: #0c1412;
-  --foreground: #e7f0ed;
-  --card: #131e1b;
-  --card-foreground: #e7f0ed;
-  --popover: #131e1b;
-  --popover-foreground: #e7f0ed;
-  --primary: #45c9aa;
-  --primary-foreground: #06201a;
-  --secondary: #1d2c28;
-  --secondary-foreground: #e7f0ed;
-  --muted: #1d2c28;
-  --muted-foreground: #9db2ac;
-  --accent: #17342d;
-  --accent-foreground: #8fe3cc;
-  --destructive: #e5675a;
-  --border: #2b3c38;
-  --input: #2b3c38;
-  --ring: #45c9aa;
-  --chart-1: #45c9aa;
-  --chart-2: #9dc2f7;
-  --chart-3: #f2c66b;
-  --chart-4: #f5a59c;
-  --chart-5: #9db2ac;
-  --sidebar: #0f1916;
-  --sidebar-foreground: #e7f0ed;
-  --sidebar-primary: #45c9aa;
-  --sidebar-primary-foreground: #06201a;
-  --sidebar-accent: #17342d;
-  --sidebar-accent-foreground: #8fe3cc;
-  --sidebar-border: #2b3c38;
-  --sidebar-ring: #45c9aa;
-  --good-bg: #17342d;
-  --good-fg: #8fe3cc;
-  --warn-bg: #3a2d0f;
-  --warn-fg: #f2c66b;
-  --bad-bg: #40201c;
-  --bad-fg: #f5a59c;
-  --info-bg: #162b48;
-  --info-fg: #9dc2f7;
-  --selected: #15292a;
+  --background: #0b1020;
+  --foreground: #e8ecf6;
+  --card: #121a2e;
+  --card-foreground: #e8ecf6;
+  --popover: #121a2e;
+  --popover-foreground: #e8ecf6;
+  --primary: #818cf8;
+  --primary-foreground: #0b1020;
+  --secondary: #1a2440;
+  --secondary-foreground: #e8ecf6;
+  --muted: #1a2440;
+  --muted-foreground: #94a0bb;
+  --accent: #1e2457;
+  --accent-foreground: #c7d2fe;
+  --destructive: #f87171;
+  --border: #1f2a44;
+  --input: #26324f;
+  --ring: #818cf8;
+  --chart-1: #818cf8;
+  --chart-2: #2dd4bf;
+  --chart-3: #fbbf24;
+  --chart-4: #f87171;
+  --chart-5: #94a0bb;
+  --sidebar: #0f1628;
+  --sidebar-foreground: #e8ecf6;
+  --sidebar-primary: #818cf8;
+  --sidebar-primary-foreground: #0b1020;
+  --sidebar-accent: #1e2457;
+  --sidebar-accent-foreground: #c7d2fe;
+  --sidebar-border: #1f2a44;
+  --sidebar-ring: #818cf8;
+  --good-bg: #0f3a31;
+  --good-fg: #5eead4;
+  --warn-bg: #3b2f0c;
+  --warn-fg: #fcd34d;
+  --bad-bg: #3d1518;
+  --bad-fg: #fca5a5;
+  --info-bg: #1e2457;
+  --info-fg: #a5b4fc;
+  --selected: #18203f;
 }
 
 @theme inline {
-  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Manrope", "Inter", ui-sans-serif, system-ui, sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
@@ -307,4 +307,64 @@
   .hl-progress[data-state="done"] {
     transition: opacity 0.2s;
   }
+}
+
+/* ---------- Console header: navy to teal gradient band with indigo glow ---------- */
+.hl-hero {
+  background:
+    radial-gradient(900px 420px at 85% -10%, rgb(34 211 166 / 0.95) 0%, transparent 60%),
+    radial-gradient(700px 420px at 8% 125%, rgb(99 102 241 / 0.95) 0%, transparent 60%),
+    linear-gradient(120deg, #0b1b3a, #0e3b4a);
+  color: #fff;
+}
+.dark .hl-hero {
+  background:
+    radial-gradient(900px 420px at 85% -10%, rgb(34 211 166 / 0.6) 0%, transparent 60%),
+    radial-gradient(700px 420px at 8% 125%, rgb(99 102 241 / 0.7) 0%, transparent 60%),
+    linear-gradient(120deg, #0a1530, #0c2e3c);
+}
+/* Glass controls that sit on the gradient. */
+.hl-glass {
+  background: rgb(255 255 255 / 0.1);
+  border: 1px solid rgb(255 255 255 / 0.16);
+  color: rgb(255 255 255 / 0.85);
+}
+.hl-glass:hover {
+  background: rgb(255 255 255 / 0.16);
+  color: #fff;
+}
+/* Page title area inside the gradient band: recolour the few shared controls pages put there. */
+.hl-hero .text-muted-foreground {
+  color: rgb(255 255 255 / 0.7);
+}
+.hl-hero .text-primary {
+  color: #5eead4;
+}
+.hl-hero [data-slot="button"].bg-primary {
+  background: #22d3a6;
+  color: #062a22;
+  font-weight: 700;
+}
+.hl-hero [data-slot="button"].bg-primary:hover {
+  background: #3ee0b5;
+}
+.hl-hero [data-slot="button"].bg-background {
+  background: rgb(255 255 255 / 0.12);
+  border-color: rgb(255 255 255 / 0.22);
+  color: #fff;
+  font-weight: 700;
+}
+.hl-hero [data-slot="button"].bg-background:hover {
+  background: rgb(255 255 255 / 0.2);
+}
+.hl-hero [data-slot="tabs-list"] {
+  background: rgb(255 255 255 / 0.1);
+  border: 1px solid rgb(255 255 255 / 0.16);
+}
+.hl-hero [data-slot="tabs-trigger"] {
+  color: rgb(255 255 255 / 0.78);
+}
+.hl-hero [data-slot="tabs-trigger"][data-state="active"] {
+  background: #fff;
+  color: #0b1b3a;
 }

@@ -25,11 +25,11 @@ export function useThemeMode() {
   return { mode, toggle };
 }
 
-export function ThemeToggle() {
+export function ThemeToggle({ className }: { className?: string }) {
   const { mode, toggle } = useThemeMode();
   const next = mode === "dark" ? "light" : "dark";
   return (
-    <Button variant="outline" size="icon" aria-label={`Switch to ${next} mode`} title={`Switch to ${next} mode`} onClick={toggle}>
+    <Button variant="outline" size="icon" className={className} aria-label={`Switch to ${next} mode`} title={`Switch to ${next} mode`} onClick={toggle}>
       {mode === "dark" ? <SunIcon /> : <MoonIcon />}
     </Button>
   );
