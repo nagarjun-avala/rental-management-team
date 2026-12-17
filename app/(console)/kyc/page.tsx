@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { AlertTriangleIcon, CheckIcon, ClockIcon, ExternalLinkIcon, FileTextIcon, SearchIcon, XIcon } from "lucide-react";
+import { AlertTriangleIcon, CheckIcon, ClockIcon, ExternalLinkIcon, FileTextIcon, SearchIcon, XIcon, IdCardIcon, CircleCheckIcon, CircleXIcon, UsersIcon } from "lucide-react";
 import { BADGE_LABELS, KYC_DOC_INFO, type AdminKycItemDTO, type KycDocStatus } from "@/contracts";
 import { Count, EmptyState, ErrorState, LiveTag, PageHeader, Pager, StatCard, TableSkeleton, UserAvatar, type Tone } from "@/components/common";
 import { Badge } from "@/components/ui/badge";
@@ -242,10 +242,10 @@ function Kyc() {
         }
       />
       <div className="mb-5 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <StatCard label="Waiting for review" value={st ? fmtCount(st.pending) : "–"} sub={st?.pending ? `Oldest waiting ${waitLabel(st.oldestWaitingHours)}` : "Queue is clear"} />
-        <StatCard label="Approved, last 7 days" value={st ? fmtCount(st.approved7d) : "–"} />
-        <StatCard label="Rejected, last 7 days" value={st ? fmtCount(st.rejected7d) : "–"} />
-        <StatCard label="Users with ID verified" value={st ? fmtCount(st.verifiedUsers) : "–"} />
+        <StatCard label="Waiting for review" icon={IdCardIcon} tone="amber" value={st ? fmtCount(st.pending) : "–"} sub={st?.pending ? `Oldest waiting ${waitLabel(st.oldestWaitingHours)}` : "Queue is clear"} />
+        <StatCard label="Approved, last 7 days" icon={CircleCheckIcon} tone="teal" value={st ? fmtCount(st.approved7d) : "–"} />
+        <StatCard label="Rejected, last 7 days" icon={CircleXIcon} tone="pink" value={st ? fmtCount(st.rejected7d) : "–"} />
+        <StatCard label="Users with ID verified" icon={UsersIcon} tone="indigo" value={st ? fmtCount(st.verifiedUsers) : "–"} />
       </div>
       <div className="grid items-start gap-5 xl:grid-cols-[360px_minmax(0,1fr)]">
         <Card className="gap-0 overflow-hidden py-0 shadow-none">

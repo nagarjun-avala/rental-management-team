@@ -7,7 +7,7 @@
  */
 import { useState } from "react";
 import Link from "next/link";
-import { FileTextIcon, SendIcon } from "lucide-react";
+import { FileTextIcon, SendIcon, ScaleIcon, UserCheckIcon, WalletIcon, CircleCheckIcon } from "lucide-react";
 import { formatINR, maintenanceLabel, type AdminDisputeDetailDTO, type DisputeOutcome } from "@/contracts";
 import { EmptyState, ErrorState, LiveTag, PageHeader, Pager, StatCard, TableSkeleton } from "@/components/common";
 import { Badge } from "@/components/ui/badge";
@@ -274,10 +274,10 @@ function DisputesView() {
     <>
       <PageHeader title="Disputes" tag={<LiveTag />} description="Repair bills, deposit deductions, tickets and rent charges that owner and tenant couldn't settle. Aim to decide within 72 hours." />
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <StatCard label="Open" value={c?.open ?? "–"} sub={c ? `${c.unassigned} not assigned` : undefined} />
-        <StatCard label="Assigned to me" value={c?.mine ?? "–"} />
-        <StatCard label="Amount in dispute" value={c ? formatINR(c.moneyInDisputePaise) : "–"} sub="Repair bills and deposit deductions" />
-        <StatCard label="Decided, last 30 days" value={c?.resolvedLast30Days ?? "–"} />
+        <StatCard label="Open" icon={ScaleIcon} tone="pink" value={c?.open ?? "–"} sub={c ? `${c.unassigned} not assigned` : undefined} />
+        <StatCard label="Assigned to me" icon={UserCheckIcon} tone="indigo" value={c?.mine ?? "–"} />
+        <StatCard label="Amount in dispute" icon={WalletIcon} tone="orange" value={c ? formatINR(c.moneyInDisputePaise) : "–"} sub="Repair bills and deposit deductions" />
+        <StatCard label="Decided, last 30 days" icon={CircleCheckIcon} tone="teal" value={c?.resolvedLast30Days ?? "–"} />
       </div>
       <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
         <Card className="gap-0 py-0 shadow-none">

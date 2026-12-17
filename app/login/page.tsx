@@ -163,28 +163,33 @@ function TwoFactorStep({ challenge, onDone, onRestart }: { challenge: string; on
 export default function LoginPage() {
   return (
     <div className="grid min-h-screen lg:grid-cols-2">
-      <div className="relative hidden flex-col overflow-hidden bg-primary p-12 text-primary-foreground lg:flex">
-        <div className="flex items-center gap-3">
-          <div className="flex size-9 items-center justify-center rounded-lg bg-primary-foreground text-primary">
+      <div className="hl-hero relative hidden flex-col overflow-hidden p-12 lg:flex">
+        <div className="flex items-center gap-2.5">
+          <div className="hl-glass flex size-9 items-center justify-center rounded-[11px]">
             <HouseIcon className="size-5" />
           </div>
-          <span className="text-lg font-bold">HomeLedger</span>
-          <span className="rounded-md bg-white/15 px-2 py-0.5 text-xs font-semibold">Admin</span>
+          <span className="text-lg font-extrabold tracking-tight">HomeLedger</span>
+          <span className="rounded-md bg-white/15 px-2 py-0.5 text-xs font-bold">Admin</span>
         </div>
         <div className="mt-auto max-w-md">
-          <h2 className="text-[34px] leading-tight font-bold tracking-tight">Keep HomeLedger fair for owners and tenants.</h2>
-          <p className="mt-3.5 text-[15px] opacity-85">Review reported listings, manage accounts and keep a full record of every action, from one console.</p>
+          <h2 className="text-[40px] leading-[1.1] font-extrabold tracking-tight">Keep HomeLedger safe and fair.</h2>
+          <p className="mt-3.5 text-[15px] text-white/75">Review KYC, settle disputes, moderate listings and reviews, and keep a full record of every action, from one console.</p>
+          <div className="mt-8 flex flex-wrap gap-2.5 text-[13px] font-semibold">
+            {["KYC review", "Disputes", "Listings", "Audit log"].map((t) => (
+              <span key={t} className="hl-glass rounded-full px-3.5 py-1.5">
+                {t}
+              </span>
+            ))}
+          </div>
         </div>
-        <svg viewBox="0 0 200 200" className="absolute -top-10 -right-16 w-96 opacity-10" aria-hidden="true">
-          <path d="M20 90 100 25l80 65v90H20z" fill="currentColor" />
-        </svg>
+        <p className="mt-10 text-xs text-white/50">Admin access only. Every action is recorded in the audit log.</p>
       </div>
       <div className="relative flex items-center justify-center p-8">
         <div className="absolute top-6 right-6">
           <ThemeToggle />
         </div>
         <div className="w-full max-w-sm">
-          <h1 className="text-2xl font-bold tracking-tight">Sign in to Admin</h1>
+          <h1 className="text-[26px] font-extrabold tracking-tight">Sign in to Admin</h1>
           <p className="mt-1 text-sm text-muted-foreground">Use the admin account your team set up for you.</p>
           <div className="mt-7">
             <Suspense>
