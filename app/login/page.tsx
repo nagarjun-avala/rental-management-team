@@ -8,6 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { ApiError, isTwoFactorChallenge, login, loginTwoFactor } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
+import { safeNext } from "@/lib/safe-next";
 
 function LoginForm() {
   const router = useRouter();
@@ -19,8 +20,7 @@ function LoginForm() {
   const [busy, setBusy] = useState(false);
   /** Set after the password step when the admin has two-factor sign-in on. */
   const [challenge, setChallenge] = useState<string | null>(null);
-  const next = params.get("next");
-  const dest = next && next.startsWith("/") && !next.startsWith("//") ? next : "/";
+  const dest = safeNext(params.get("next"), "/");
 
   useEffect(() => {
     if (ready && admin) router.replace(dest);
