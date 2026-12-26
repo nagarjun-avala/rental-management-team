@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { CrumbProvider } from "@/components/crumbs";
 import { HeroProvider } from "@/components/hero";
 import { SiteHeader } from "@/components/site-header";
+import { VersionFooter } from "@/components/version-footer";
 import { ForcedPasswordChange, TwoFactorNudge } from "@/components/security";
 import { RequireAdmin, useAuth } from "@/lib/auth";
 
@@ -28,6 +29,7 @@ function Console({ children }: { children: ReactNode }) {
             <main className="relative mx-auto -mt-14 flex w-full max-w-[1600px] min-w-0 flex-col gap-5 px-4 pb-10 md:px-9">
               {children}
             </main>
+            <VersionFooter />
           </div>
         </HeroProvider>
       </CrumbProvider>

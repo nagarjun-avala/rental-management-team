@@ -44,6 +44,17 @@ Admins are their own `admins` table (not `users`). Each admin has one role; perm
 
 Every admin write is recorded in an append-only audit log (a database trigger blocks updates and deletes). A trigger also keeps at least one active super admin.
 
+## Docker
+
+`Dockerfile` builds a small production image from Next.js standalone output (`NEXT_OUTPUT=standalone` is set only inside the Docker build, so Vercel and `npm start` are unchanged).
+
+```bash
+docker build -t homeledger-admin --build-arg SERVER_API_URL=http://server:4000 .
+docker run -p 3002:3002 homeledger-admin
+```
+
+`next build` bakes in the `/api` proxy target and the `NEXT_PUBLIC_*` URLs, so pass them as build args: `SERVER_API_URL`, `NEXT_PUBLIC_TENANT_APP_URL`, `NEXT_PUBLIC_OWNER_APP_URL`, and optionally `GIT_COMMIT` for the version info. Rebuild the image when they change.
+
 ## Screens
 
 | Route | Screen | Data |
