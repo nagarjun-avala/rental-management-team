@@ -4,6 +4,8 @@ import pkg from "./package.json";
 const API = process.env.SERVER_API_URL ?? "http://localhost:4000";
 
 const nextConfig: NextConfig = {
+  // Docker builds set NEXT_OUTPUT=standalone (see Dockerfile); Vercel and `next start` keep the default output.
+  output: process.env.NEXT_OUTPUT === "standalone" ? "standalone" : undefined,
   // Shown in the console footer next to the API, tenant and owner versions. Vercel sets the commit at build time.
   env: {
     NEXT_PUBLIC_APP_VERSION: pkg.version,
