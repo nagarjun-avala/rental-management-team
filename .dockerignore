@@ -1,0 +1,19 @@
+# Keep the build context small and secrets out of the image.
+node_modules
+.next
+out
+build
+coverage
+.env
+.env.*
+!.env.example
+.git
+.github
+.vercel
+.claude
+*.tsbuildinfo
+next-env.d.ts
+npm-debug.log*
+Dockerfile
+.dockerignore
+docker-compose*.yml
