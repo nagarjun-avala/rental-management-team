@@ -29,6 +29,7 @@ import type {
   AdminListingListDTO,
   AdminSetActiveInput,
   AdminStatsDTO,
+  AdminVersionsDTO,
   AdminTakedownInput,
   AdminUserDetailDTO,
   AdminUserListDTO,
@@ -67,6 +68,14 @@ export const useStats = () =>
   useQuery({
     queryKey: ["admin", "stats"],
     queryFn: () => api<AdminStatsDTO>("/admin/stats"),
+  })
+
+/** Deployed versions of the API and the tenant/owner apps, for the footer. They only change on a deploy. */
+export const useVersions = () =>
+  useQuery({
+    queryKey: ["admin", "system", "versions"],
+    queryFn: () => api<AdminVersionsDTO>("/admin/system/versions"),
+    staleTime: 5 * 60_000,
   })
 
 export interface UserFilters {
